@@ -1,0 +1,32 @@
+package com.realproject.aicoach.controller;
+
+import com.realproject.aicoach.dto.ChatRequest;
+import com.realproject.aicoach.dto.ChatResponse;
+import com.realproject.aicoach.service.ChatService;
+import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/chat")
+@Slf4j
+public class ChatController {
+
+    private final ChatService chatService;
+
+    public ChatController(ChatService chatService) {
+        this.chatService = chatService;
+    }
+
+    @PostMapping
+    public ChatResponse chat(@Valid @RequestBody ChatRequest request) {
+        String message = request.message();
+        log.info("chat request: {}", message);
+        String content = chatService.chat(message);
+        log.info("chat response: {}", content);
+        return new ChatResponse(content);
+    }
+}

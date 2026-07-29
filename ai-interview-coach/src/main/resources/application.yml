@@ -1,0 +1,18 @@
+
+spring:
+  profiles:
+    active: dev
+  application:
+    name: ai-interview-coach
+  ai:
+    openai:
+      api-key: ${AI_API_KEY}
+      base-url: ${AI_BASE_URL}
+      chat:
+        completions-path: ${AI_COMPLETIONS_PATH:/v1/chat/completions}
+        options:
+          model: ${AI_MODEL}
+          temperature: 0.7
+
+server:
+  port: ${SERVER_PORT:8080}
