@@ -1,11 +1,12 @@
 package com.realproject.aicoach.service;
 
-import com.realproject.aicoach.dto.InterviewQuestionResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
+import reactor.core.publisher.Flux;
 
 @Service
+@Slf4j
 public class ChatService {
 
     private final ChatClient chatClient;
@@ -21,5 +22,11 @@ public class ChatService {
                 .content();
 
         return content;
+    }
+    public Flux<String> streamChat(String message) {
+        return chatClient.prompt()
+                .user(message)
+                .stream()
+                .content();
     }
 }
