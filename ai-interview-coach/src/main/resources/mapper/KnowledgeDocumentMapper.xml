@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.realproject.aicoach.mapper.KnowledgeDocumentMapper">
+    <update id="update" parameterType="com.realproject.aicoach.entity.KnowledgeDocument">
+        UPDATE knowledge_document
+        <set>
+            <if test="title != null">title = #{title},</if>
+            <if test="sourceType != null">source_type = #{sourceType},</if>
+            <if test="fileName != null">file_name = #{fileName},</if>
+            <if test="storagePath != null">storage_path = #{storagePath},</if>
+            <if test="contentHash != null">content_hash = #{contentHash},</if>
+            <if test="status != null">status = #{status},</if>
+            updated_at = CURRENT_TIMESTAMP
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <select id="insertAndReturn"
+            parameterType="com.realproject.aicoach.entity.KnowledgeDocument"
+            resultType="com.realproject.aicoach.entity.KnowledgeDocument">
+        INSERT INTO knowledge_document
+        (title, source_type, file_name, storage_path, content_hash, status)
+        VALUES (#{title}, #{sourceType}, #{fileName}, #{storagePath}, #{contentHash},
+                COALESCE(#{status}, 'PENDING'))
+        RETURNING id, title, source_type AS sourceType,
+                  file_name AS fileName, storage_path AS storagePath,
+                  content_hash AS contentHash, status,
+                  created_at AS createdAt, updated_at AS updatedAt
+    </select>
+</mapper>

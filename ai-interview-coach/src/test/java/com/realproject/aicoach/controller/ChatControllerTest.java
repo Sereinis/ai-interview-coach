@@ -1,6 +1,6 @@
 package com.realproject.aicoach.controller;
 
-import com.realproject.aicoach.service.ChatService;
+import com.realproject.aicoach.service.Impl.ChatService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;

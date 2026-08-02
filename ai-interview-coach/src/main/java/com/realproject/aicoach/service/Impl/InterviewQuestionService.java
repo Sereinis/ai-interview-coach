@@ -1,4 +1,4 @@
-package com.realproject.aicoach.service;
+package com.realproject.aicoach.service.Impl;
 
 import com.realproject.aicoach.dto.InterviewQuestionRequest;
 import com.realproject.aicoach.dto.InterviewQuestionResponse;

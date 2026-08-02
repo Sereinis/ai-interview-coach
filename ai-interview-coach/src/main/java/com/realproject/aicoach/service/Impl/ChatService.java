@@ -1,4 +1,4 @@
-package com.realproject.aicoach.service;
+package com.realproject.aicoach.service.Impl;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;

@@ -1,8 +1,8 @@
 package com.realproject.aicoach.controller;
 
-import com.realproject.aicoach.dto.ChatRequest;
+import com.realproject.aicoach.dto.ChatRequestDTO;
 import com.realproject.aicoach.dto.ChatResponse;
-import com.realproject.aicoach.service.ChatService;
+import com.realproject.aicoach.service.Impl.ChatService;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
@@ -24,7 +24,7 @@ public class ChatController {
     }
 
     @PostMapping
-    public ChatResponse chat(@Valid @RequestBody ChatRequest request) {
+    public ChatResponse chat(@Valid @RequestBody ChatRequestDTO request) {
         String message = request.message();
         log.info("chat request: {}", message);
         String content = chatService.chat(message);
@@ -37,7 +37,7 @@ public class ChatController {
             produces = MediaType.TEXT_EVENT_STREAM_VALUE
     )
     public Flux<String> streamChat(
-            @Valid @RequestBody ChatRequest request
+            @Valid @RequestBody ChatRequestDTO request
     ) {
         return chatService.streamChat(request.message());
     }
