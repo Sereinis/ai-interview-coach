@@ -17,6 +17,9 @@ spring:
         options:
           model: ${AI_MODEL}
           temperature: 0.7
+      embedding:
+        options:
+          model: ${AI_EMBEDDING_MODEL:text-embedding-3-small}
   datasource:
     url: jdbc:postgresql://localhost:5432/ai_interview_coach
     username: postgres

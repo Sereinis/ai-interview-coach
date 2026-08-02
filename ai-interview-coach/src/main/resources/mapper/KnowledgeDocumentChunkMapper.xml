@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.realproject.aicoach.mapper.KnowledgeDocumentChunkMapper">
+    <insert id="insertBatch">
+        INSERT INTO knowledge_document_chunk
+        (document_id, chunk_index, content, token_count)
+        VALUES
+        <foreach collection="chunks" item="chunk" separator=",">
+            (#{chunk.documentId}, #{chunk.chunkIndex}, #{chunk.content}, #{chunk.tokenCount})
+        </foreach>
+    </insert>
+
+    <select id="findByDocumentId" resultType="com.realproject.aicoach.entity.KnowledgeDocumentChunk">
+        SELECT id, document_id, chunk_index, content, token_count, created_at
+        FROM knowledge_document_chunk
+        WHERE document_id = #{documentId}
+        ORDER BY chunk_index
+    </select>
+</mapper>
