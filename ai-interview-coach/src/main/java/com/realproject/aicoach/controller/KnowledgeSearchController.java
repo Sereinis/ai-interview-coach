@@ -32,7 +32,7 @@ public class KnowledgeSearchController {
     public List<KnowledgeSearchResult> search(@Valid @RequestBody KnowledgeSearchRequest request) {
         log.info("问题: {}", request.query());
         List<KnowledgeSearchResult> results = searchService.search(request);
-        log.info("返回结果: {}", results);
+        log.info("返回文本块数量: {}", results.size());
         return results;
     }
 }

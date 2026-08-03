@@ -32,7 +32,7 @@ class RagChatControllerTest {
         mockMvc.perform(post("/api/rag/chat")
                         .contentType("application/json")
                         .content("""
-                                {"question":"什么是 Spring Boot？","topK":3}
+                                {"question":"什么是 Spring Boot？","topK":3,"minScore":0.55}
                                 """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.answer").value("知识库回答"))

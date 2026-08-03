@@ -31,7 +31,7 @@ public class RagChatService {
 
     public RagChatResponse chat(RagChatRequest request) {
         List<KnowledgeSearchResult> sources = searchService.search(
-                new KnowledgeSearchRequest(request.question(), request.effectiveTopK()));
+                new KnowledgeSearchRequest(request.question(), request.effectiveTopK(), request.effectiveMinScore()));
 
         if (sources.isEmpty()) {
             return new RagChatResponse("知识库中没有可用资料，暂时无法回答该问题。", sources);
@@ -42,9 +42,19 @@ public class RagChatService {
         return new RagChatResponse(answer, sources);
     }
 
+    /**
+     * 根据用户问题和相似文本块列表构建用户提示
+     * @param question 用户问题
+     * @param sources 相似知识文档列表
+     * @return 用户提示
+     */
     private String buildUserPrompt(String question, List<KnowledgeSearchResult> sources) {
         String context = IntStream.range(0, sources.size())
-                .mapToObj(index -> "[资料" + (index + 1) + "]\n" + sources.get(index).content())
+                .mapToObj(index -> {
+                    KnowledgeSearchResult source = sources.get(index);
+                    return "[资料" + (index + 1) + "] 文档：" + source.documentTitle()
+                            + "，分块：" + source.chunkIndex() + "\n" + source.content();
+                })
                 .reduce((left, right) -> left + "\n\n" + right)
                 .orElse("");
 

@@ -15,5 +15,6 @@ public interface KnowledgeDocumentChunkMapper {
 
     List<com.realproject.aicoach.dto.KnowledgeSearchResult> searchSimilar(
             @Param("embedding") String embedding,
-            @Param("topK") int topK);
+            @Param("topK") int topK,
+            @Param("minScore") double minScore);
 }

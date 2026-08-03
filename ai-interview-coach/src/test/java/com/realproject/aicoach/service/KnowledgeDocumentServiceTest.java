@@ -148,7 +148,7 @@ class KnowledgeDocumentServiceTest {
         }
 
         @Override
-        public List<com.realproject.aicoach.dto.KnowledgeSearchResult> searchSimilar(String embedding, int topK) {
+        public List<com.realproject.aicoach.dto.KnowledgeSearchResult> searchSimilar(String embedding, int topK, double minScore) {
             return List.of();
         }
 

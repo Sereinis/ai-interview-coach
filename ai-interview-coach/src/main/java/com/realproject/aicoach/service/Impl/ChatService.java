@@ -15,7 +15,13 @@ public class ChatService {
         this.chatClient = chatClientBuilder.build();
     }
 
+    /**
+     * 调用聊天模型
+     * @param message 用户消息
+     * @return 聊天模型回复
+     */
     public String chat(String message) {
+        log.info("用户消息: {}", message);
         String content = chatClient.prompt()
                 .user(message)
                 .call()
@@ -24,6 +30,12 @@ public class ChatService {
         return content;
     }
 
+    /**
+     * 调用聊天模型
+     * @param systemMessage 系统提示
+     * @param userMessage 用户消息
+     * @return 聊天模型回复
+     */
     public String chat(String systemMessage, String userMessage) {
         return chatClient.prompt()
                 .system(systemMessage)
@@ -32,7 +44,13 @@ public class ChatService {
                 .content();
     }
 
+    /**
+     * 调用聊天模型，返回流式回复
+     * @param message 用户消息
+     * @return 流式回复
+     */
     public Flux<String> streamChat(String message) {
+        log.info("用户消息: {}", message);
         return chatClient.prompt()
                 .user(message)
                 .stream()

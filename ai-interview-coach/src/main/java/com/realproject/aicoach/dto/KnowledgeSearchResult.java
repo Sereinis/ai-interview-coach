@@ -6,6 +6,7 @@ import java.time.LocalDateTime;
 public record KnowledgeSearchResult(
         Long id,
         Long documentId,
+        String documentTitle,
         Integer chunkIndex,
         String content,
         Integer tokenCount,

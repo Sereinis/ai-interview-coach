@@ -20,16 +20,19 @@
     </select>
 
     <select id="searchSimilar" resultType="com.realproject.aicoach.dto.KnowledgeSearchResult">
-        SELECT id,
-               document_id,
-               chunk_index,
-               content,
-               token_count,
-               1 - (embedding &lt;=&gt; CAST(#{embedding} AS vector)) AS score,
-               created_at
-        FROM knowledge_document_chunk
-        WHERE embedding IS NOT NULL
-        ORDER BY embedding &lt;=&gt; CAST(#{embedding} AS vector)
+        SELECT c.id,
+               c.document_id,
+               d.title AS document_title,
+               c.chunk_index,
+               c.content,
+               c.token_count,
+               1 - (c.embedding &lt;=&gt; CAST(#{embedding} AS vector)) AS score,
+               c.created_at
+        FROM knowledge_document_chunk c
+        JOIN knowledge_document d ON d.id = c.document_id
+        WHERE c.embedding IS NOT NULL
+          AND 1 - (c.embedding &lt;=&gt; CAST(#{embedding} AS vector)) &gt;= #{minScore}
+        ORDER BY c.embedding &lt;=&gt; CAST(#{embedding} AS vector)
         LIMIT #{topK}
     </select>
 </mapper>

@@ -34,7 +34,11 @@ public class KnowledgeSearchService {
         if (topK < 1 || topK > 10) {
             throw new IllegalArgumentException("topK must be between 1 and 10");
         }
+        double minScore = request.effectiveMinScore();
+        if (minScore < 0 || minScore > 1) {
+            throw new IllegalArgumentException("minScore must be between 0 and 1");
+        }
         String queryEmbedding = embeddingService.embedAsPgVector(request.query().trim());
-        return chunkMapper.searchSimilar(queryEmbedding, topK);
+        return chunkMapper.searchSimilar(queryEmbedding, topK, minScore);
     }
 }
