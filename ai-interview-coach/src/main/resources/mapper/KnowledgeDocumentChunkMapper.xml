@@ -4,10 +4,11 @@
 <mapper namespace="com.realproject.aicoach.mapper.KnowledgeDocumentChunkMapper">
     <insert id="insertBatch">
         INSERT INTO knowledge_document_chunk
-        (document_id, chunk_index, content, token_count)
+        (document_id, chunk_index, content, token_count, embedding)
         VALUES
         <foreach collection="chunks" item="chunk" separator=",">
-            (#{chunk.documentId}, #{chunk.chunkIndex}, #{chunk.content}, #{chunk.tokenCount})
+            (#{chunk.documentId}, #{chunk.chunkIndex}, #{chunk.content}, #{chunk.tokenCount},
+             CAST(#{chunk.embedding} AS vector))
         </foreach>
     </insert>
 
@@ -16,5 +17,19 @@
         FROM knowledge_document_chunk
         WHERE document_id = #{documentId}
         ORDER BY chunk_index
+    </select>
+
+    <select id="searchSimilar" resultType="com.realproject.aicoach.dto.KnowledgeSearchResult">
+        SELECT id,
+               document_id,
+               chunk_index,
+               content,
+               token_count,
+               1 - (embedding &lt;=&gt; CAST(#{embedding} AS vector)) AS score,
+               created_at
+        FROM knowledge_document_chunk
+        WHERE embedding IS NOT NULL
+        ORDER BY embedding &lt;=&gt; CAST(#{embedding} AS vector)
+        LIMIT #{topK}
     </select>
 </mapper>

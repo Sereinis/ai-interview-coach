@@ -23,6 +23,15 @@ public class ChatService {
 
         return content;
     }
+
+    public String chat(String systemMessage, String userMessage) {
+        return chatClient.prompt()
+                .system(systemMessage)
+                .user(userMessage)
+                .call()
+                .content();
+    }
+
     public Flux<String> streamChat(String message) {
         return chatClient.prompt()
                 .user(message)

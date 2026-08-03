@@ -6,6 +6,7 @@ import com.realproject.aicoach.chunk.TextChunker;
 import com.realproject.aicoach.mapper.KnowledgeDocumentMapper;
 import com.realproject.aicoach.mapper.KnowledgeDocumentChunkMapper;
 import com.realproject.aicoach.parser.Impl.TextDocumentParser;
+import org.springframework.ai.embedding.EmbeddingModel;
 import com.realproject.aicoach.service.Impl.KnowledgeDocumentService;
 import com.realproject.aicoach.storage.FileStorageService;
 import org.junit.jupiter.api.Test;
@@ -23,6 +24,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class KnowledgeDocumentServiceTest {
 
@@ -35,7 +38,8 @@ class KnowledgeDocumentServiceTest {
         RecordingStorage storage = new RecordingStorage(tempDir);
         KnowledgeDocumentService service = new KnowledgeDocumentService(
                 mapper, storage, List.of(new TextDocumentParser()),
-                new RecordingChunkMapper(), new TextChunker(500, 50));
+                new RecordingChunkMapper(), new TextChunker(500, 50),
+                testEmbeddingService());
         MockMultipartFile file = new MockMultipartFile(
                 "file",
                 "spring-ai.md",
@@ -58,7 +62,8 @@ class KnowledgeDocumentServiceTest {
         RecordingStorage storage = new RecordingStorage(tempDir);
         KnowledgeDocumentService service = new KnowledgeDocumentService(
                 new RecordingMapper(), storage, List.of(new TextDocumentParser()),
-                new RecordingChunkMapper(), new TextChunker(500, 50));
+                new RecordingChunkMapper(), new TextChunker(500, 50),
+                testEmbeddingService());
         MockMultipartFile file = new MockMultipartFile(
                 "file", "image.png", "image/png", new byte[]{1});
 
@@ -71,7 +76,8 @@ class KnowledgeDocumentServiceTest {
         RecordingStorage storage = new RecordingStorage(tempDir);
         KnowledgeDocumentService service = new KnowledgeDocumentService(
                 new RecordingMapper(), storage, List.of(new TextDocumentParser()),
-                new RecordingChunkMapper(), new TextChunker(500, 50));
+                new RecordingChunkMapper(), new TextChunker(500, 50),
+                testEmbeddingService());
         MockMultipartFile file = new MockMultipartFile(
                 "file", "empty.txt", "text/plain", new byte[0]);
 
@@ -84,7 +90,8 @@ class KnowledgeDocumentServiceTest {
         RecordingStorage storage = new RecordingStorage(tempDir);
         KnowledgeDocumentService service = new KnowledgeDocumentService(
                 new RecordingMapper(), storage, List.of(new TextDocumentParser()),
-                new RecordingChunkMapper(), new TextChunker(500, 50));
+                new RecordingChunkMapper(), new TextChunker(500, 50),
+                testEmbeddingService());
         MockMultipartFile file = new MockMultipartFile(
                 "file", "blank.txt", "text/plain", "   ".getBytes(StandardCharsets.UTF_8));
 
@@ -122,6 +129,13 @@ class KnowledgeDocumentServiceTest {
         }
     }
 
+    private static EmbeddingService testEmbeddingService() {
+        EmbeddingModel model = mock(EmbeddingModel.class);
+        when(model.embed(org.mockito.ArgumentMatchers.anyString()))
+                .thenReturn(new float[1024]);
+        return new EmbeddingService(model);
+    }
+
     private static class RecordingChunkMapper implements KnowledgeDocumentChunkMapper {
         @Override
         public int insertBatch(List<KnowledgeDocumentChunk> chunks) {
@@ -132,6 +146,12 @@ class KnowledgeDocumentServiceTest {
         public List<KnowledgeDocumentChunk> findByDocumentId(Long documentId) {
             return List.of();
         }
+
+        @Override
+        public List<com.realproject.aicoach.dto.KnowledgeSearchResult> searchSimilar(String embedding, int topK) {
+            return List.of();
+        }
+
     }
 
     private static class RecordingStorage implements FileStorageService {

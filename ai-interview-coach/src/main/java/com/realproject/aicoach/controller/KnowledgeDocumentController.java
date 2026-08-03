@@ -73,17 +73,22 @@ public class KnowledgeDocumentController {
 
     /*
     * 上传知识文档文件
-    * @param filej
+    * @param file
     * @return 上传的知识文档
     */
     @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public KnowledgeDocument upload(@RequestPart("file") MultipartFile file) {
+        log.info("上传知识文档: {}", file);
         return service.upload(file);
     }
 
+    /*
+    * 通过id查找知识分块*/
     @GetMapping("/{id}/chunks")
     public List<KnowledgeDocumentChunk> findChunks(@PathVariable Long id) {
+        log.info("查找id: {}", id);
         return service.findChunks(id);
     }
+
 
 }

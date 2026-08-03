@@ -1,0 +1,15 @@
+package com.realproject.aicoach.dto;
+
+import java.time.LocalDateTime;
+
+/** 返回给调用方的相似文本片段，不包含完整向量。 */
+public record KnowledgeSearchResult(
+        Long id,
+        Long documentId,
+        Integer chunkIndex,
+        String content,
+        Integer tokenCount,
+        Double score,
+        LocalDateTime createdAt
+) {
+}

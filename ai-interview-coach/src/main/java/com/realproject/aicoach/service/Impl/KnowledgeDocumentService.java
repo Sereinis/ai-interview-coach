@@ -8,6 +8,7 @@ import com.realproject.aicoach.entity.KnowledgeDocumentChunk;
 import com.realproject.aicoach.mapper.KnowledgeDocumentMapper;
 import com.realproject.aicoach.mapper.KnowledgeDocumentChunkMapper;
 import com.realproject.aicoach.parser.DocumentParser;
+import com.realproject.aicoach.service.EmbeddingService;
 import com.realproject.aicoach.storage.FileStorageService;
 import jakarta.validation.Valid;
 import org.springframework.beans.BeanUtils;
@@ -21,10 +22,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.util.HexFormat;
-import java.util.List;
-import java.util.Locale;
-import java.util.Objects;
+import java.util.*;
 
 @Service
 public class KnowledgeDocumentService {
@@ -34,17 +32,20 @@ public class KnowledgeDocumentService {
     private final List<DocumentParser> documentParsers;
     private final KnowledgeDocumentChunkMapper chunkMapper;
     private final TextChunker textChunker;
+    private final EmbeddingService embeddingService;
 
     public KnowledgeDocumentService(KnowledgeDocumentMapper mapper,
                                     FileStorageService fileStorageService,
                                     List<DocumentParser> documentParsers,
                                     KnowledgeDocumentChunkMapper chunkMapper,
-                                    TextChunker textChunker) {
+                                    TextChunker textChunker,
+                                    EmbeddingService embeddingService) {
         this.mapper = mapper;
         this.fileStorageService = fileStorageService;
         this.documentParsers = documentParsers;
         this.chunkMapper = chunkMapper;
         this.textChunker = textChunker;
+        this.embeddingService = embeddingService;
     }
 
     public List<KnowledgeDocument> findAll() {
@@ -96,6 +97,11 @@ public class KnowledgeDocumentService {
         return mapper.insertAndReturn(knowledgeDocument);
     }
 
+    /**
+    * 上传知识文档
+    * @param file 上传的知识文件
+    * @return 上传的知识文档
+    */
     @Transactional
     public KnowledgeDocument upload(MultipartFile file) {
         if (file == null || file.isEmpty()) {
@@ -147,16 +153,26 @@ public class KnowledgeDocumentService {
         }
     }
 
+    /**
+    * 根据知识文档id查询文本块
+    * @param documentId 知识文档id
+    * @return 文本块列表
+    */
     public List<KnowledgeDocumentChunk> findChunks(Long documentId) {
         return chunkMapper.findByDocumentId(documentId);
     }
 
+    /**
+    * 保存知识文档的文本块
+    * @param documentId 知识文档id
+    * @param content 文本内容
+    */
     private void saveChunks(Long documentId, String content) {
         List<String> chunks = textChunker.split(content);
         if (chunks.isEmpty()) {
             throw new IllegalArgumentException("no text chunks were generated");
         }
-        List<KnowledgeDocumentChunk> entities = new java.util.ArrayList<>(chunks.size());
+        List<KnowledgeDocumentChunk> entities = new ArrayList<>(chunks.size());
         for (int i = 0; i < chunks.size(); i++) {
             String chunk = chunks.get(i);
             entities.add(KnowledgeDocumentChunk.builder()
@@ -164,11 +180,18 @@ public class KnowledgeDocumentService {
                     .chunkIndex(i)
                     .content(chunk)
                     .tokenCount(textChunker.estimateTokenCount(chunk))
+                    .embedding(embeddingService.embedAsPgVector(chunk))
                     .build());
         }
         chunkMapper.insertBatch(entities);
     }
 
+    /**
+    * 构建知识文档标题
+    * @param filename 文件名
+    * @param extension 文件名扩展名
+    * @return 知识文档标题
+    */
     private String buildTitle(String filename, String extension) {
         String suffix = "." + extension;
         return filename.substring(0, filename.length() - suffix.length());
@@ -184,6 +207,11 @@ public class KnowledgeDocumentService {
         };
     }
 
+    /**
+    * 计算内容的SHA-256哈希值
+    * @param content 要哈希的内容
+    * @return 内容的SHA-256哈希值
+    */
     private String sha256(String content) {
         try {
             byte[] digest = MessageDigest.getInstance("SHA-256")
@@ -194,6 +222,10 @@ public class KnowledgeDocumentService {
         }
     }
 
+    /**
+    * 安静删除文件
+    * @param storagePath 存储路径
+    */
     private void deleteQuietly(String storagePath) {
         if (storagePath == null) {
             return;

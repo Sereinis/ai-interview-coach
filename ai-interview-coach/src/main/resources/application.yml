@@ -18,8 +18,11 @@ spring:
           model: ${AI_MODEL}
           temperature: 0.7
       embedding:
+        api-key: ${SILICONFLOW_API_KEY}
+        base-url: ${SILICONFLOW_BASE_URL:https://api.siliconflow.cn}
+        embeddings-path: ${SILICONFLOW_EMBEDDINGS_PATH:/v1/embeddings}
         options:
-          model: ${AI_EMBEDDING_MODEL:text-embedding-3-small}
+          model: ${AI_EMBEDDING_MODEL:BAAI/bge-m3}
   datasource:
     url: jdbc:postgresql://localhost:5432/ai_interview_coach
     username: postgres

@@ -17,5 +17,7 @@ public class KnowledgeDocumentChunk {
     private Integer chunkIndex;
     private String content;
     private Integer tokenCount;
+    /** PGVector literal, for example: [0.1,-0.2,0.3]. */
+    private String embedding;
     private LocalDateTime createdAt;
 }
