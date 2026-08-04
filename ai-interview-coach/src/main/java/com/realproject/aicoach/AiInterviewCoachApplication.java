@@ -1,6 +1,6 @@
 package com.realproject.aicoach;
 
-import com.realproject.aicoach.properties.StorageProperties;
+import com.realproject.aicoach.knowledge.config.StorageProperties;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;

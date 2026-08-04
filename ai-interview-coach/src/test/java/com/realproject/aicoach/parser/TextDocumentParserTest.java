@@ -1,6 +1,6 @@
 package com.realproject.aicoach.parser;
 
-import com.realproject.aicoach.parser.Impl.TextDocumentParser;
+import com.realproject.aicoach.knowledge.parser.impl.TextDocumentParser;
 import org.junit.jupiter.api.Test;
 
 import java.nio.charset.StandardCharsets;

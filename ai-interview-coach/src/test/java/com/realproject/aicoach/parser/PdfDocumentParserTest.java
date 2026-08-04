@@ -1,6 +1,6 @@
 package com.realproject.aicoach.parser;
 
-import com.realproject.aicoach.parser.Impl.PdfDocumentParser;
+import com.realproject.aicoach.knowledge.parser.impl.PdfDocumentParser;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;

@@ -1,0 +1,12 @@
+package com.realproject.aicoach.knowledge.exception;
+
+public enum KnowledgeErrorCode {
+    DOCUMENT_NOT_FOUND,
+    EMPTY_UPLOAD_FILE,
+    INVALID_FILE_NAME,
+    UNSUPPORTED_DOCUMENT_TYPE,
+    EMPTY_DOCUMENT_CONTENT,
+    DOCUMENT_STORAGE_FAILED,
+    DOCUMENT_PARSE_FAILED,
+    DOCUMENT_CHUNK_FAILED
+}

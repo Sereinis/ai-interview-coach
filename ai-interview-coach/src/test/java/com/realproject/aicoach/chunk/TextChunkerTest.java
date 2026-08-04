@@ -1,5 +1,7 @@
 package com.realproject.aicoach.chunk;
 
+import com.realproject.aicoach.knowledge.chunk.TextChunker;
+
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

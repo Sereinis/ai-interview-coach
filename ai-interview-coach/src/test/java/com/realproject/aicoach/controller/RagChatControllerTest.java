@@ -1,7 +1,8 @@
 package com.realproject.aicoach.controller;
 
-import com.realproject.aicoach.dto.RagChatResponse;
-import com.realproject.aicoach.service.RagChatService;
+import com.realproject.aicoach.rag.controller.RagChatController;
+import com.realproject.aicoach.rag.dto.RagChatResponse;
+import com.realproject.aicoach.rag.service.RagChatService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
