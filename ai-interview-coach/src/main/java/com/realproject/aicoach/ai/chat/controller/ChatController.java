@@ -3,6 +3,7 @@ package com.realproject.aicoach.ai.chat.controller;
 import com.realproject.aicoach.ai.chat.dto.ChatRequestDTO;
 import com.realproject.aicoach.ai.chat.dto.ChatResponse;
 import com.realproject.aicoach.ai.chat.ChatService;
+import io.swagger.v3.oas.annotations.Hidden;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
@@ -15,6 +16,7 @@ import reactor.core.publisher.Flux;
 @RestController
 @RequestMapping("/api/chat")
 @Slf4j
+@Hidden
 public class ChatController {
 
     private final ChatService chatService;

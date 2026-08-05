@@ -5,6 +5,10 @@ import com.realproject.aicoach.rag.dto.RagChatResponse;
 import com.realproject.aicoach.rag.dto.RagStreamEvent;
 import com.realproject.aicoach.rag.service.RagChatService;
 import com.realproject.aicoach.auth.security.AuthenticatedUser;
+import com.realproject.aicoach.common.config.OpenApiConfig;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -17,6 +21,8 @@ import org.springframework.http.codec.ServerSentEvent;
 
 @RestController
 @RequestMapping("/api/rag/chat")
+@Tag(name = "RAG 问答", description = "用户私有知识库的向量检索与增强问答")
+@SecurityRequirement(name = OpenApiConfig.BEARER_AUTH)
 public class RagChatController {
 
     private final RagChatService ragChatService;
@@ -31,6 +37,7 @@ public class RagChatController {
      * @return 固答
      */
     @PostMapping
+    @Operation(summary = "知识库问答")
     public RagChatResponse chat(
             @AuthenticationPrincipal AuthenticatedUser user,
             @Valid @RequestBody RagChatRequest request) {
@@ -43,6 +50,7 @@ public class RagChatController {
      * @return 流式响应
      */
     @PostMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    @Operation(summary = "SSE 流式知识库问答", description = "依次返回 sources、content、error 或 done 事件")
     public Flux<ServerSentEvent<RagStreamEvent>> streamChat(
             @AuthenticationPrincipal AuthenticatedUser user,
             @Valid @RequestBody RagChatRequest request) {

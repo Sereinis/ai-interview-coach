@@ -1,5 +1,6 @@
 package com.realproject.aicoach.ai.interview.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Max;
@@ -8,6 +9,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 public record InterviewEvaluationRequest(
+        @Schema(hidden = true)
         Long userId,
         @NotBlank(message = "question must not be blank")
         @Size(max = 2000, message = "question must not exceed 2000 characters")

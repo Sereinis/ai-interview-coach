@@ -1,5 +1,6 @@
 package com.realproject.aicoach.ai.embedding.controller;
 
+import io.swagger.v3.oas.annotations.Hidden;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,6 +14,7 @@ import java.util.Map;
 @Slf4j
 @RestController
 @RequestMapping("/api/embedding")
+@Hidden
 public class EmbeddingController {
 
     private final EmbeddingModel embeddingModel;

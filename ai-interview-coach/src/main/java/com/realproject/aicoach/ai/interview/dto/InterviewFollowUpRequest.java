@@ -1,5 +1,6 @@
 package com.realproject.aicoach.ai.interview.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
@@ -12,6 +13,7 @@ import jakarta.validation.constraints.Size;
 import java.util.List;
 
 public record InterviewFollowUpRequest(
+        @Schema(hidden = true)
         Long userId,
         @NotBlank(message = "previousQuestion must not be blank")
         @Size(max = 2000, message = "previousQuestion must not exceed 2000 characters")
