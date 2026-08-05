@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.realproject.aicoach.ai.interview.mapper.InterviewSessionMapper">
+
+    <select id="insertAndReturn"
+            parameterType="com.realproject.aicoach.ai.interview.entity.InterviewSession"
+            resultType="com.realproject.aicoach.ai.interview.entity.InterviewSession">
+        INSERT INTO interview_session (topic, difficulty, status, max_rounds)
+        VALUES (#{topic}, #{difficulty}, COALESCE(#{status}, 'IN_PROGRESS'), #{maxRounds})
+        RETURNING id, topic, difficulty, status,
+                  max_rounds AS maxRounds,
+                  created_at AS createdAt, updated_at AS updatedAt
+    </select>
+
+    <select id="findById"
+            resultType="com.realproject.aicoach.ai.interview.entity.InterviewSession">
+        SELECT id, topic, difficulty, status,
+               max_rounds AS maxRounds,
+               created_at AS createdAt, updated_at AS updatedAt
+        FROM interview_session
+        WHERE id = #{id}
+    </select>
+
+    <update id="updateStatus">
+        UPDATE interview_session
+        SET status = #{status}, updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+</mapper>
+

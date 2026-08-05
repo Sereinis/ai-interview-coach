@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.realproject.aicoach.ai.interview.mapper.InterviewRoundMapper">
+
+    <sql id="roundColumns">
+        id, session_id AS sessionId, round_number AS roundNumber,
+        question_type AS questionType, question,
+        target_point AS targetPoint, reference_answer AS referenceAnswer,
+        answer, total_score AS totalScore, accuracy_score AS accuracyScore,
+        completeness_score AS completenessScore, clarity_score AS clarityScore,
+        strengths_json AS strengthsJson, missing_points_json AS missingPointsJson,
+        improvement_advice AS improvementAdvice,
+        answered_at AS answeredAt, created_at AS createdAt
+    </sql>
+
+    <select id="insertAndReturn"
+            parameterType="com.realproject.aicoach.ai.interview.entity.InterviewRound"
+            resultType="com.realproject.aicoach.ai.interview.entity.InterviewRound">
+        INSERT INTO interview_round
+        (session_id, round_number, question_type, question, target_point, reference_answer)
+        VALUES (#{sessionId}, #{roundNumber}, #{questionType}, #{question},
+                #{targetPoint}, #{referenceAnswer})
+        RETURNING <include refid="roundColumns"/>
+    </select>
+
+    <select id="findBySessionId"
+            resultType="com.realproject.aicoach.ai.interview.entity.InterviewRound">
+        SELECT <include refid="roundColumns"/>
+        FROM interview_round
+        WHERE session_id = #{sessionId}
+        ORDER BY round_number
+    </select>
+
+    <select id="findCurrentUnanswered"
+            resultType="com.realproject.aicoach.ai.interview.entity.InterviewRound">
+        SELECT <include refid="roundColumns"/>
+        FROM interview_round
+        WHERE session_id = #{sessionId}
+          AND answer IS NULL
+        ORDER BY round_number
+        LIMIT 1
+    </select>
+
+    <update id="updateEvaluation"
+            parameterType="com.realproject.aicoach.ai.interview.entity.InterviewRound">
+        UPDATE interview_round
+        SET answer = #{answer},
+            total_score = #{totalScore},
+            accuracy_score = #{accuracyScore},
+            completeness_score = #{completenessScore},
+            clarity_score = #{clarityScore},
+            strengths_json = #{strengthsJson},
+            missing_points_json = #{missingPointsJson},
+            improvement_advice = #{improvementAdvice},
+            reference_answer = #{referenceAnswer},
+            answered_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+          AND answer IS NULL
+    </update>
+</mapper>
