@@ -22,10 +22,60 @@
         WHERE id = #{id}
     </select>
 
+    <select id="findPage"
+            resultType="com.realproject.aicoach.ai.interview.query.InterviewSessionSummaryRow">
+        SELECT s.id,
+               s.topic,
+               s.difficulty,
+               s.status,
+               s.max_rounds AS maxRounds,
+               COUNT(r.id) FILTER (WHERE r.answer IS NOT NULL) AS answeredRounds,
+               AVG(r.total_score) FILTER (WHERE r.total_score IS NOT NULL) AS averageScore,
+               s.created_at AS createdAt,
+               s.updated_at AS updatedAt
+        FROM interview_session s
+        LEFT JOIN interview_round r ON r.session_id = s.id
+        <where>
+            <if test="status != null">
+                s.status = #{status}
+            </if>
+        </where>
+        GROUP BY s.id
+        ORDER BY s.created_at DESC, s.id DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*)
+        FROM interview_session
+        <where>
+            <if test="status != null">
+                status = #{status}
+            </if>
+        </where>
+    </select>
+
+    <select id="aggregateStatistics"
+            resultType="com.realproject.aicoach.ai.interview.query.InterviewStatisticsRow">
+        SELECT (SELECT COUNT(*) FROM interview_session) AS totalSessions,
+               (SELECT COUNT(*) FROM interview_session WHERE status = 'COMPLETED')
+                   AS completedSessions,
+               (SELECT COUNT(*) FROM interview_session WHERE status = 'IN_PROGRESS')
+                   AS inProgressSessions,
+               COUNT(*) FILTER (WHERE answer IS NOT NULL) AS answeredRounds,
+               AVG(total_score) FILTER (WHERE total_score IS NOT NULL) AS averageTotalScore,
+               AVG(accuracy_score) FILTER (WHERE accuracy_score IS NOT NULL)
+                   AS averageAccuracyScore,
+               AVG(completeness_score) FILTER (WHERE completeness_score IS NOT NULL)
+                   AS averageCompletenessScore,
+               AVG(clarity_score) FILTER (WHERE clarity_score IS NOT NULL)
+                   AS averageClarityScore
+        FROM interview_round
+    </select>
+
     <update id="updateStatus">
         UPDATE interview_session
         SET status = #{status}, updated_at = CURRENT_TIMESTAMP
         WHERE id = #{id}
     </update>
 </mapper>
-

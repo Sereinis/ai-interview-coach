@@ -18,4 +18,6 @@ public interface InterviewRoundMapper {
     InterviewRound findCurrentUnanswered(Long sessionId);
 
     int updateEvaluation(InterviewRound round);
+
+    List<String> findMissingPointsJson();
 }
