@@ -14,6 +14,7 @@ import java.time.LocalDateTime;
 public class InterviewRound {
     private Long id;
     private Long sessionId;
+    private Long userId;
     private Integer roundNumber;
     private String questionType;
     private String question;
@@ -30,4 +31,3 @@ public class InterviewRound {
     private LocalDateTime answeredAt;
     private LocalDateTime createdAt;
 }
-

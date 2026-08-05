@@ -34,17 +34,17 @@ class InterviewHistoryServiceImplTest {
         row.setMaxRounds(3);
         row.setAnsweredRounds(2L);
         row.setAverageScore(82.5);
-        when(sessionMapper.findPage("COMPLETED", 5, 5))
+        when(sessionMapper.findPage(7L, "COMPLETED", 5, 5))
                 .thenReturn(List.of(row));
-        when(sessionMapper.count("COMPLETED")).thenReturn(6L);
+        when(sessionMapper.count(7L, "COMPLETED")).thenReturn(6L);
 
         InterviewSessionPageResponse response = service(sessionMapper, roundMapper)
-                .findPage(2, 5, " completed ");
+                .findPage(7L, 2, 5, " completed ");
 
         assertEquals(6, response.total());
         assertEquals(2, response.totalPages());
         assertEquals(82.5, response.items().getFirst().averageScore());
-        verify(sessionMapper).findPage("COMPLETED", 5, 5);
+        verify(sessionMapper).findPage(7L, "COMPLETED", 5, 5);
     }
 
     @Test
@@ -53,11 +53,11 @@ class InterviewHistoryServiceImplTest {
                 mock(InterviewSessionMapper.class), mock(InterviewRoundMapper.class));
 
         assertThrows(IllegalArgumentException.class,
-                () -> service.findPage(0, 10, null));
+                () -> service.findPage(7L, 0, 10, null));
         assertThrows(IllegalArgumentException.class,
-                () -> service.findPage(1, 51, null));
+                () -> service.findPage(7L, 1, 51, null));
         assertThrows(IllegalArgumentException.class,
-                () -> service.findPage(1, 10, "PAUSED"));
+                () -> service.findPage(7L, 1, 10, "PAUSED"));
     }
 
     @Test
@@ -65,14 +65,14 @@ class InterviewHistoryServiceImplTest {
         InterviewSessionMapper sessionMapper = mock(InterviewSessionMapper.class);
         InterviewRoundMapper roundMapper = mock(InterviewRoundMapper.class);
         InterviewStatisticsRow row = statisticsRow();
-        when(sessionMapper.aggregateStatistics()).thenReturn(row);
-        when(roundMapper.findMissingPointsJson()).thenReturn(List.of(
+        when(sessionMapper.aggregateStatistics(7L)).thenReturn(row);
+        when(roundMapper.findMissingPointsJson(7L)).thenReturn(List.of(
                 "[\"HashMap 树化条件\",\"线程安全\"]",
                 "[\" HashMap 树化条件 \",\"GC Roots\"]",
                 "[\"线程安全\"]"));
 
         InterviewStatisticsResponse response = service(sessionMapper, roundMapper)
-                .statistics();
+                .statistics(7L);
 
         assertEquals(4, response.totalSessions());
         assertEquals(76.5, response.averageTotalScore());
@@ -86,15 +86,15 @@ class InterviewHistoryServiceImplTest {
     void limitsWeakPointsToTopTen() {
         InterviewSessionMapper sessionMapper = mock(InterviewSessionMapper.class);
         InterviewRoundMapper roundMapper = mock(InterviewRoundMapper.class);
-        when(sessionMapper.aggregateStatistics()).thenReturn(statisticsRow());
+        when(sessionMapper.aggregateStatistics(7L)).thenReturn(statisticsRow());
         List<String> values = new ArrayList<>();
         for (int index = 0; index < 12; index++) {
             values.add("[\"point-" + index + "\"]");
         }
-        when(roundMapper.findMissingPointsJson()).thenReturn(values);
+        when(roundMapper.findMissingPointsJson(7L)).thenReturn(values);
 
         InterviewStatisticsResponse response = service(sessionMapper, roundMapper)
-                .statistics();
+                .statistics(7L);
 
         assertEquals(10, response.weakPoints().size());
     }
@@ -103,11 +103,11 @@ class InterviewHistoryServiceImplTest {
     void reportsCorruptedWeakPointJson() {
         InterviewSessionMapper sessionMapper = mock(InterviewSessionMapper.class);
         InterviewRoundMapper roundMapper = mock(InterviewRoundMapper.class);
-        when(sessionMapper.aggregateStatistics()).thenReturn(statisticsRow());
-        when(roundMapper.findMissingPointsJson()).thenReturn(List.of("not-json"));
+        when(sessionMapper.aggregateStatistics(7L)).thenReturn(statisticsRow());
+        when(roundMapper.findMissingPointsJson(7L)).thenReturn(List.of("not-json"));
 
         InterviewException exception = assertThrows(InterviewException.class,
-                () -> service(sessionMapper, roundMapper).statistics());
+                () -> service(sessionMapper, roundMapper).statistics(7L));
 
         assertEquals(InterviewErrorCode.INTERVIEW_STATISTICS_FAILED,
                 exception.getCode());

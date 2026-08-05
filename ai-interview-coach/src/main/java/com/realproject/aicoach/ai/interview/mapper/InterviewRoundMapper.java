@@ -2,6 +2,7 @@ package com.realproject.aicoach.ai.interview.mapper;
 
 import com.realproject.aicoach.ai.interview.entity.InterviewRound;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -19,5 +20,5 @@ public interface InterviewRoundMapper {
 
     int updateEvaluation(InterviewRound round);
 
-    List<String> findMissingPointsJson();
+    List<String> findMissingPointsJson(@Param("userId") Long userId);
 }

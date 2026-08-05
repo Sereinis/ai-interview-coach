@@ -60,9 +60,11 @@
     </update>
 
     <select id="findMissingPointsJson" resultType="string">
-        SELECT missing_points_json
-        FROM interview_round
-        WHERE missing_points_json IS NOT NULL
-          AND missing_points_json &lt;&gt; ''
+        SELECT r.missing_points_json
+        FROM interview_round r
+        INNER JOIN interview_session s ON s.id = r.session_id
+        WHERE s.user_id = #{userId}
+          AND r.missing_points_json IS NOT NULL
+          AND r.missing_points_json &lt;&gt; ''
     </select>
 </mapper>

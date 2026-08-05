@@ -43,26 +43,27 @@ public class InterviewHistoryServiceImpl implements InterviewHistoryService {
     }
 
     @Override
-    public InterviewSessionPageResponse findPage(int page, int pageSize, String status) {
+    public InterviewSessionPageResponse findPage(
+            Long userId, int page, int pageSize, String status) {
         validatePage(page, pageSize);
         String normalizedStatus = normalizeStatus(status);
         int offset = (page - 1) * pageSize;
 
         List<InterviewSessionSummaryResponse> items = sessionMapper
-                .findPage(normalizedStatus, pageSize, offset)
+                .findPage(userId, normalizedStatus, pageSize, offset)
                 .stream()
                 .map(this::toSummaryResponse)
                 .toList();
-        long total = sessionMapper.count(normalizedStatus);
+        long total = sessionMapper.count(userId, normalizedStatus);
         int totalPages = total == 0 ? 0 : (int) ((total + pageSize - 1) / pageSize);
         return new InterviewSessionPageResponse(items, total, page, pageSize, totalPages);
     }
 
     @Override
-    public InterviewStatisticsResponse statistics() {
-        InterviewStatisticsRow aggregate = sessionMapper.aggregateStatistics();
+    public InterviewStatisticsResponse statistics(Long userId) {
+        InterviewStatisticsRow aggregate = sessionMapper.aggregateStatistics(userId);
         List<InterviewWeakPointStat> weakPoints = collectWeakPoints(
-                roundMapper.findMissingPointsJson());
+                roundMapper.findMissingPointsJson(userId));
         return new InterviewStatisticsResponse(
                 valueOrZero(aggregate.getTotalSessions()),
                 valueOrZero(aggregate.getCompletedSessions()),

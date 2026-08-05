@@ -43,8 +43,8 @@ public class InterviewSessionPersistenceService {
             roundMapper.insertAndReturn(nextRound);
         }
         if (completeSession) {
-            sessionMapper.updateStatus(answeredRound.getSessionId(), "COMPLETED");
+            sessionMapper.updateStatus(answeredRound.getSessionId(),
+                    answeredRound.getUserId(), "COMPLETED");
         }
     }
 }
-

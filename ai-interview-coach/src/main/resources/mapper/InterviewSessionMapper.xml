@@ -6,20 +6,22 @@
     <select id="insertAndReturn"
             parameterType="com.realproject.aicoach.ai.interview.entity.InterviewSession"
             resultType="com.realproject.aicoach.ai.interview.entity.InterviewSession">
-        INSERT INTO interview_session (topic, difficulty, status, max_rounds)
-        VALUES (#{topic}, #{difficulty}, COALESCE(#{status}, 'IN_PROGRESS'), #{maxRounds})
-        RETURNING id, topic, difficulty, status,
+        INSERT INTO interview_session (user_id, topic, difficulty, status, max_rounds)
+        VALUES (#{userId}, #{topic}, #{difficulty},
+                COALESCE(#{status}, 'IN_PROGRESS'), #{maxRounds})
+        RETURNING id, user_id AS userId, topic, difficulty, status,
                   max_rounds AS maxRounds,
                   created_at AS createdAt, updated_at AS updatedAt
     </select>
 
-    <select id="findById"
+    <select id="findByIdAndUserId"
             resultType="com.realproject.aicoach.ai.interview.entity.InterviewSession">
-        SELECT id, topic, difficulty, status,
+        SELECT id, user_id AS userId, topic, difficulty, status,
                max_rounds AS maxRounds,
                created_at AS createdAt, updated_at AS updatedAt
         FROM interview_session
         WHERE id = #{id}
+          AND user_id = #{userId}
     </select>
 
     <select id="findPage"
@@ -36,8 +38,9 @@
         FROM interview_session s
         LEFT JOIN interview_round r ON r.session_id = s.id
         <where>
+            s.user_id = #{userId}
             <if test="status != null">
-                s.status = #{status}
+                AND s.status = #{status}
             </if>
         </where>
         GROUP BY s.id
@@ -49,18 +52,22 @@
         SELECT COUNT(*)
         FROM interview_session
         <where>
+            user_id = #{userId}
             <if test="status != null">
-                status = #{status}
+                AND status = #{status}
             </if>
         </where>
     </select>
 
     <select id="aggregateStatistics"
             resultType="com.realproject.aicoach.ai.interview.query.InterviewStatisticsRow">
-        SELECT (SELECT COUNT(*) FROM interview_session) AS totalSessions,
-               (SELECT COUNT(*) FROM interview_session WHERE status = 'COMPLETED')
+        SELECT (SELECT COUNT(*) FROM interview_session WHERE user_id = #{userId})
+                   AS totalSessions,
+               (SELECT COUNT(*) FROM interview_session
+                WHERE user_id = #{userId} AND status = 'COMPLETED')
                    AS completedSessions,
-               (SELECT COUNT(*) FROM interview_session WHERE status = 'IN_PROGRESS')
+               (SELECT COUNT(*) FROM interview_session
+                WHERE user_id = #{userId} AND status = 'IN_PROGRESS')
                    AS inProgressSessions,
                COUNT(*) FILTER (WHERE answer IS NOT NULL) AS answeredRounds,
                AVG(total_score) FILTER (WHERE total_score IS NOT NULL) AS averageTotalScore,
@@ -70,12 +77,15 @@
                    AS averageCompletenessScore,
                AVG(clarity_score) FILTER (WHERE clarity_score IS NOT NULL)
                    AS averageClarityScore
-        FROM interview_round
+        FROM interview_round r
+        INNER JOIN interview_session s ON s.id = r.session_id
+        WHERE s.user_id = #{userId}
     </select>
 
     <update id="updateStatus">
         UPDATE interview_session
         SET status = #{status}, updated_at = CURRENT_TIMESTAMP
         WHERE id = #{id}
+          AND user_id = #{userId}
     </update>
 </mapper>

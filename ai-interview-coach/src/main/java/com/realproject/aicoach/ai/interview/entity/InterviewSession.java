@@ -13,6 +13,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class InterviewSession {
     private Long id;
+    private Long userId;
     private String topic;
     private String difficulty;
     private String status;
@@ -20,4 +21,3 @@ public class InterviewSession {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }
-

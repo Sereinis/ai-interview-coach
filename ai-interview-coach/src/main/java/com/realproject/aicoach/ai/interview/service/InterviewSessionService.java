@@ -6,12 +6,12 @@ import com.realproject.aicoach.ai.interview.dto.SubmitInterviewAnswerRequest;
 
 public interface InterviewSessionService {
 
-    InterviewSessionResponse create(CreateInterviewSessionRequest request);
+    InterviewSessionResponse create(Long userId, CreateInterviewSessionRequest request);
 
-    InterviewSessionResponse findById(Long sessionId);
+    InterviewSessionResponse findById(Long userId, Long sessionId);
 
-    InterviewSessionResponse submitAnswer(Long sessionId, SubmitInterviewAnswerRequest request);
+    InterviewSessionResponse submitAnswer(
+            Long userId, Long sessionId, SubmitInterviewAnswerRequest request);
 
-    InterviewSessionResponse complete(Long sessionId);
+    InterviewSessionResponse complete(Long userId, Long sessionId);
 }
-

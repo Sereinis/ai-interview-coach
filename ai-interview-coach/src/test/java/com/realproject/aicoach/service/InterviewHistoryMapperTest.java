@@ -20,11 +20,11 @@ class InterviewHistoryMapperTest {
 
     @Test
     void executesHistoryQueriesAgainstPostgreSql() {
-        long total = sessionMapper.count(null);
+        long total = sessionMapper.count(-1L, null);
 
         assertTrue(total >= 0);
-        assertNotNull(sessionMapper.findPage(null, 10, 0));
-        assertNotNull(sessionMapper.aggregateStatistics());
-        assertNotNull(roundMapper.findMissingPointsJson());
+        assertNotNull(sessionMapper.findPage(-1L, null, 10, 0));
+        assertNotNull(sessionMapper.aggregateStatistics(-1L));
+        assertNotNull(roundMapper.findMissingPointsJson(-1L));
     }
 }

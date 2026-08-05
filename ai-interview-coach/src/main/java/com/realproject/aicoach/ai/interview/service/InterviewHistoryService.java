@@ -5,7 +5,8 @@ import com.realproject.aicoach.ai.interview.dto.InterviewStatisticsResponse;
 
 public interface InterviewHistoryService {
 
-    InterviewSessionPageResponse findPage(int page, int pageSize, String status);
+    InterviewSessionPageResponse findPage(
+            Long userId, int page, int pageSize, String status);
 
-    InterviewStatisticsResponse statistics();
+    InterviewStatisticsResponse statistics(Long userId);
 }

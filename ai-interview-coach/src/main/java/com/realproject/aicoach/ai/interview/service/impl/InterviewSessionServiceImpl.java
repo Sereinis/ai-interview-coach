@@ -59,7 +59,8 @@ public class InterviewSessionServiceImpl implements InterviewSessionService {
     }
 
     @Override
-    public InterviewSessionResponse create(CreateInterviewSessionRequest request) {
+    public InterviewSessionResponse create(
+            Long userId, CreateInterviewSessionRequest request) {
         //调用模型生成问题
         InterviewQuestionResponse generatedQuestion;
         try {
@@ -78,6 +79,7 @@ public class InterviewSessionServiceImpl implements InterviewSessionService {
         }
         //创建Session已及首轮对话
         InterviewSession session = InterviewSession.builder()
+                .userId(userId)
                 .topic(request.topic().trim())
                 .difficulty(request.difficulty())
                 .status(IN_PROGRESS)
@@ -92,22 +94,22 @@ public class InterviewSessionServiceImpl implements InterviewSessionService {
         //将会话（包括session）写入数据库，并返回当前会话id
         Long sessionId = persistenceService.createSession(session, initialRound);
         //返回SessionResponse
-        return loadResponse(sessionId);
+        return loadResponse(userId, sessionId);
     }
 
     //通过id查找SessionResponse
     @Override
-    public InterviewSessionResponse findById(Long sessionId) {
-        requireSession(sessionId);
-        return loadResponse(sessionId);
+    public InterviewSessionResponse findById(Long userId, Long sessionId) {
+        requireSession(userId, sessionId);
+        return loadResponse(userId, sessionId);
     }
 
     //提交对话答案
     @Override
-    public InterviewSessionResponse submitAnswer(Long sessionId,
+    public InterviewSessionResponse submitAnswer(Long userId, Long sessionId,
                                                  SubmitInterviewAnswerRequest request) {
         //通过id查找面试，已结束则抛出异常
-        InterviewSession session = requireSession(sessionId);
+        InterviewSession session = requireSession(userId, sessionId);
         if (!IN_PROGRESS.equals(session.getStatus())) {
             throw new InterviewException(InterviewErrorCode.INTERVIEW_SESSION_COMPLETED,
                     HttpStatus.CONFLICT, "The interview session is already completed");
@@ -127,6 +129,7 @@ public class InterviewSessionServiceImpl implements InterviewSessionService {
                         request.effectiveTopK(), request.effectiveMinScore()));
 
         currentRound.setAnswer(request.answer().trim());
+        currentRound.setUserId(userId);
         currentRound.setTotalScore(evaluation.totalScore());
         currentRound.setAccuracyScore(evaluation.accuracyScore());
         currentRound.setCompletenessScore(evaluation.completenessScore());
@@ -154,22 +157,22 @@ public class InterviewSessionServiceImpl implements InterviewSessionService {
                     .build();
         }
         persistenceService.saveAnswerAndTransition(currentRound, nextRound, !canContinue);
-        return loadResponse(sessionId);
+        return loadResponse(userId, sessionId);
     }
 
     //将面试状态设置为已完成并返回SessionResponse
     @Override
-    public InterviewSessionResponse complete(Long sessionId) {
-        InterviewSession session = requireSession(sessionId);
+    public InterviewSessionResponse complete(Long userId, Long sessionId) {
+        InterviewSession session = requireSession(userId, sessionId);
         if (!COMPLETED.equals(session.getStatus())) {
-            sessionMapper.updateStatus(sessionId, COMPLETED);
+            sessionMapper.updateStatus(sessionId, userId, COMPLETED);
         }
-        return loadResponse(sessionId);
+        return loadResponse(userId, sessionId);
     }
 
     //通过id查找面试
-    private InterviewSession requireSession(Long sessionId) {
-        InterviewSession session = sessionMapper.findById(sessionId);
+    private InterviewSession requireSession(Long userId, Long sessionId) {
+        InterviewSession session = sessionMapper.findByIdAndUserId(sessionId, userId);
         if (session == null) {
             throw new InterviewException(InterviewErrorCode.INTERVIEW_SESSION_NOT_FOUND,
                     HttpStatus.NOT_FOUND, "Interview session not found: " + sessionId);
@@ -178,8 +181,8 @@ public class InterviewSessionServiceImpl implements InterviewSessionService {
     }
 
     //通过面试id查找面试会话,返回面试响应
-    private InterviewSessionResponse loadResponse(Long sessionId) {
-        InterviewSession session = requireSession(sessionId);
+    private InterviewSessionResponse loadResponse(Long userId, Long sessionId) {
+        InterviewSession session = requireSession(userId, sessionId);
         //查找round并转换为roundResponse
         List<InterviewRoundResponse> rounds = roundMapper.findBySessionId(sessionId).stream()
                 .map(this::toRoundResponse)

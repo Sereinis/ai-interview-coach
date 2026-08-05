@@ -9,6 +9,8 @@ import com.realproject.aicoach.ai.interview.dto.InterviewSessionResponse;
 import com.realproject.aicoach.ai.interview.dto.SubmitInterviewAnswerRequest;
 import com.realproject.aicoach.ai.interview.entity.InterviewRound;
 import com.realproject.aicoach.ai.interview.entity.InterviewSession;
+import com.realproject.aicoach.ai.interview.exception.InterviewErrorCode;
+import com.realproject.aicoach.ai.interview.exception.InterviewException;
 import com.realproject.aicoach.ai.interview.mapper.InterviewRoundMapper;
 import com.realproject.aicoach.ai.interview.mapper.InterviewSessionMapper;
 import com.realproject.aicoach.ai.interview.service.InterviewEvaluationService;
@@ -22,6 +24,7 @@ import org.mockito.ArgumentCaptor;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -29,6 +32,24 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class InterviewSessionServiceImplTest {
+
+    @Test
+    void hidesAnotherUsersSessionAsNotFound() {
+        InterviewSessionMapper sessionMapper = mock(InterviewSessionMapper.class);
+        InterviewRoundMapper roundMapper = mock(InterviewRoundMapper.class);
+        when(sessionMapper.findByIdAndUserId(99L, 7L)).thenReturn(null);
+
+        InterviewException exception = assertThrows(InterviewException.class,
+                () -> service(sessionMapper, roundMapper,
+                        mock(InterviewQuestionService.class),
+                        mock(InterviewEvaluationService.class),
+                        mock(InterviewFollowUpService.class))
+                        .findById(7L, 99L));
+
+        assertEquals(InterviewErrorCode.INTERVIEW_SESSION_NOT_FOUND,
+                exception.getCode());
+        verify(sessionMapper).findByIdAndUserId(99L, 7L);
+    }
 
     @Test
     void createsSessionAndPersistsInitialQuestion() {
@@ -40,7 +61,7 @@ class InterviewSessionServiceImplTest {
                         "参考答案", List.of("数组", "链表")));
         InterviewSession session = session(1L, "IN_PROGRESS", 3);
         when(sessionMapper.insertAndReturn(any())).thenReturn(session);
-        when(sessionMapper.findById(1L)).thenReturn(session);
+        when(sessionMapper.findByIdAndUserId(1L, 7L)).thenReturn(session);
         when(roundMapper.insertAndReturn(any())).thenAnswer(invocation -> {
             InterviewRound round = invocation.getArgument(0);
             round.setId(10L);
@@ -52,7 +73,8 @@ class InterviewSessionServiceImplTest {
         InterviewSessionResponse response = service(sessionMapper, roundMapper,
                 questionService, mock(InterviewEvaluationService.class),
                 mock(InterviewFollowUpService.class))
-                .create(new CreateInterviewSessionRequest("Java 集合", "MEDIUM", 3));
+                .create(7L, new CreateInterviewSessionRequest(
+                        "Java 集合", "MEDIUM", 3));
 
         assertEquals(1L, response.id());
         assertEquals("INITIAL", response.rounds().getFirst().questionType());
@@ -60,6 +82,10 @@ class InterviewSessionServiceImplTest {
         ArgumentCaptor<InterviewRound> captor = ArgumentCaptor.forClass(InterviewRound.class);
         verify(roundMapper).insertAndReturn(captor.capture());
         assertEquals("HashMap 的底层原理是什么？", captor.getValue().getQuestion());
+        ArgumentCaptor<InterviewSession> sessionCaptor =
+                ArgumentCaptor.forClass(InterviewSession.class);
+        verify(sessionMapper).insertAndReturn(sessionCaptor.capture());
+        assertEquals(7L, sessionCaptor.getValue().getUserId());
     }
 
     @Test
@@ -70,7 +96,7 @@ class InterviewSessionServiceImplTest {
         InterviewFollowUpService followUpService = mock(InterviewFollowUpService.class);
         InterviewSession session = session(1L, "IN_PROGRESS", 3);
         InterviewRound current = round(10L, 1, null);
-        when(sessionMapper.findById(1L)).thenReturn(session);
+        when(sessionMapper.findByIdAndUserId(1L, 7L)).thenReturn(session);
         when(roundMapper.findCurrentUnanswered(1L)).thenReturn(current);
         when(roundMapper.updateEvaluation(any())).thenReturn(1);
         when(evaluationService.evaluate(any())).thenReturn(evaluationWithMissingPoints());
@@ -87,7 +113,7 @@ class InterviewSessionServiceImplTest {
 
         InterviewSessionResponse response = service(sessionMapper, roundMapper,
                 mock(InterviewQuestionService.class), evaluationService, followUpService)
-                .submitAnswer(1L,
+                .submitAnswer(7L, 1L,
                         new SubmitInterviewAnswerRequest("HashMap 使用数组保存数据。", null, null));
 
         assertEquals(2, response.rounds().size());
@@ -106,7 +132,8 @@ class InterviewSessionServiceImplTest {
         InterviewFollowUpService followUpService = mock(InterviewFollowUpService.class);
         InterviewSession inProgress = session(1L, "IN_PROGRESS", 1);
         InterviewSession completed = session(1L, "COMPLETED", 1);
-        when(sessionMapper.findById(1L)).thenReturn(inProgress, completed);
+        when(sessionMapper.findByIdAndUserId(1L, 7L))
+                .thenReturn(inProgress, completed);
         when(roundMapper.findCurrentUnanswered(1L)).thenReturn(round(10L, 1, null));
         when(roundMapper.updateEvaluation(any())).thenReturn(1);
         when(evaluationService.evaluate(any())).thenReturn(evaluationWithMissingPoints());
@@ -115,10 +142,11 @@ class InterviewSessionServiceImplTest {
 
         InterviewSessionResponse response = service(sessionMapper, roundMapper,
                 mock(InterviewQuestionService.class), evaluationService, followUpService)
-                .submitAnswer(1L, new SubmitInterviewAnswerRequest("回答", 3, 0.55));
+                .submitAnswer(7L, 1L,
+                        new SubmitInterviewAnswerRequest("回答", 3, 0.55));
 
         assertEquals("COMPLETED", response.status());
-        verify(sessionMapper).updateStatus(1L, "COMPLETED");
+        verify(sessionMapper).updateStatus(1L, 7L, "COMPLETED");
         verify(followUpService, never()).generate(any());
     }
 
@@ -137,7 +165,7 @@ class InterviewSessionServiceImplTest {
     private static InterviewSession session(Long id, String status, int maxRounds) {
         return InterviewSession.builder()
                 .id(id).topic("Java 集合").difficulty("MEDIUM")
-                .status(status).maxRounds(maxRounds).build();
+                .userId(7L).status(status).maxRounds(maxRounds).build();
     }
 
     private static InterviewRound round(Long id, int number, String answer) {

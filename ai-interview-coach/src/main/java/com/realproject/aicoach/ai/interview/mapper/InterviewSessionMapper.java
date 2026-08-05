@@ -13,15 +13,19 @@ public interface InterviewSessionMapper {
 
     InterviewSession insertAndReturn(InterviewSession session);
 
-    InterviewSession findById(Long id);
+    InterviewSession findByIdAndUserId(@Param("id") Long id,
+                                       @Param("userId") Long userId);
 
-    int updateStatus(@Param("id") Long id, @Param("status") String status);
+    int updateStatus(@Param("id") Long id,
+                     @Param("userId") Long userId,
+                     @Param("status") String status);
 
-    List<InterviewSessionSummaryRow> findPage(@Param("status") String status,
+    List<InterviewSessionSummaryRow> findPage(@Param("userId") Long userId,
+                                              @Param("status") String status,
                                               @Param("limit") int limit,
                                               @Param("offset") int offset);
 
-    long count(@Param("status") String status);
+    long count(@Param("userId") Long userId, @Param("status") String status);
 
-    InterviewStatisticsRow aggregateStatistics();
+    InterviewStatisticsRow aggregateStatistics(@Param("userId") Long userId);
 }
