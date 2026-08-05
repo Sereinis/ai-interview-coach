@@ -13,17 +13,17 @@ import java.util.List;
  */
 public interface KnowledgeDocumentService {
 
-    List<KnowledgeDocument> findAll();
+    List<KnowledgeDocument> findAll(Long userId);
 
-    KnowledgeDocument findById(Long id);
+    KnowledgeDocument findById(Long userId, Long id);
 
-    KnowledgeDocument update(Long id, UpdateKnowledgeDocumentRequest request);
+    KnowledgeDocument update(Long userId, Long id, UpdateKnowledgeDocumentRequest request);
 
-    void delete(Long id);
+    void delete(Long userId, Long id);
 
-    KnowledgeDocument create(CreateKnowledgeDocumentRequest request);
+    KnowledgeDocument create(Long userId, CreateKnowledgeDocumentRequest request);
 
-    KnowledgeDocument upload(MultipartFile file);
+    KnowledgeDocument upload(Long userId, MultipartFile file);
 
-    List<KnowledgeDocumentChunk> findChunks(Long documentId);
+    List<KnowledgeDocumentChunk> findChunks(Long userId, Long documentId);
 }

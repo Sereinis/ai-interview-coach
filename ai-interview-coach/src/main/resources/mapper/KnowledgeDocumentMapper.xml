@@ -2,6 +2,29 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
 <mapper namespace="com.realproject.aicoach.knowledge.mapper.KnowledgeDocumentMapper">
+    <sql id="documentColumns">
+        id, user_id AS userId, title, source_type AS sourceType,
+        file_name AS fileName, storage_path AS storagePath,
+        content_hash AS contentHash, status,
+        created_at AS createdAt, updated_at AS updatedAt
+    </sql>
+
+    <select id="findAll"
+            resultType="com.realproject.aicoach.knowledge.entity.KnowledgeDocument">
+        SELECT <include refid="documentColumns"/>
+        FROM knowledge_document
+        WHERE user_id = #{userId}
+        ORDER BY created_at DESC, id DESC
+    </select>
+
+    <select id="findByIdAndUserId"
+            resultType="com.realproject.aicoach.knowledge.entity.KnowledgeDocument">
+        SELECT <include refid="documentColumns"/>
+        FROM knowledge_document
+        WHERE id = #{id}
+          AND user_id = #{userId}
+    </select>
+
     <update id="update" parameterType="com.realproject.aicoach.knowledge.entity.KnowledgeDocument">
         UPDATE knowledge_document
         <set>
@@ -14,16 +37,23 @@
             updated_at = CURRENT_TIMESTAMP
         </set>
         WHERE id = #{id}
+          AND user_id = #{userId}
     </update>
+
+    <delete id="deleteByIdAndUserId">
+        DELETE FROM knowledge_document
+        WHERE id = #{id}
+          AND user_id = #{userId}
+    </delete>
 
     <select id="insertAndReturn"
             parameterType="com.realproject.aicoach.knowledge.entity.KnowledgeDocument"
             resultType="com.realproject.aicoach.knowledge.entity.KnowledgeDocument">
         INSERT INTO knowledge_document
-        (title, source_type, file_name, storage_path, content_hash, status)
-        VALUES (#{title}, #{sourceType}, #{fileName}, #{storagePath}, #{contentHash},
+        (user_id, title, source_type, file_name, storage_path, content_hash, status)
+        VALUES (#{userId}, #{title}, #{sourceType}, #{fileName}, #{storagePath}, #{contentHash},
                 COALESCE(#{status}, 'PENDING'))
-        RETURNING id, title, source_type AS sourceType,
+        RETURNING id, user_id AS userId, title, source_type AS sourceType,
                   file_name AS fileName, storage_path AS storagePath,
                   content_hash AS contentHash, status,
                   created_at AS createdAt, updated_at AS updatedAt

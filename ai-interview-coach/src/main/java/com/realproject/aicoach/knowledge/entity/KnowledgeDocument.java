@@ -12,6 +12,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class KnowledgeDocument {
     Long id;
+    Long userId;
     String title;
     String sourceType;
     String fileName;

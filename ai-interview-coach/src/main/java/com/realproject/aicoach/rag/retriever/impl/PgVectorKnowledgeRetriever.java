@@ -31,7 +31,8 @@ public class PgVectorKnowledgeRetriever implements KnowledgeRetriever {
     * @return 相似知识文档列表
     */
     @Override
-    public List<KnowledgeSearchResult> search(KnowledgeSearchRequest request) {
+    public List<KnowledgeSearchResult> search(
+            Long userId, KnowledgeSearchRequest request) {
         if (request == null || !StringUtils.hasText(request.query())) {
             throw new IllegalArgumentException("query must not be blank");
         }
@@ -45,7 +46,7 @@ public class PgVectorKnowledgeRetriever implements KnowledgeRetriever {
         }
         try {
             String queryEmbedding = embeddingService.embedAsPgVector(request.query().trim());
-            return chunkMapper.searchSimilar(queryEmbedding, topK, minScore);
+            return chunkMapper.searchSimilar(queryEmbedding, userId, topK, minScore);
         } catch (RagException exception) {
             throw exception;
         } catch (RuntimeException exception) {

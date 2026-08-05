@@ -51,4 +51,18 @@
         FROM app_user
         WHERE LOWER(email) = LOWER(#{email})
     </select>
+
+    <update id="updateEmail">
+        UPDATE app_user
+        SET email = #{email},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{userId}
+    </update>
+
+    <update id="updatePasswordHash">
+        UPDATE app_user
+        SET password_hash = #{passwordHash},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{userId}
+    </update>
 </mapper>

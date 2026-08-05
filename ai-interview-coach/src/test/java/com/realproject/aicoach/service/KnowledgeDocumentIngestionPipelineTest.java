@@ -48,12 +48,13 @@ class KnowledgeDocumentIngestionPipelineTest {
                 "text/markdown",
                 "Spring AI notes".getBytes(StandardCharsets.UTF_8));
 
-        KnowledgeDocument result = pipeline.ingest(file);
+        KnowledgeDocument result = pipeline.ingest(7L, file);
 
         assertEquals("spring-ai", result.getTitle());
         assertEquals("MARKDOWN", result.getSourceType());
         assertEquals("spring-ai.md", result.getFileName());
         assertEquals("READY", result.getStatus());
+        assertEquals(7L, result.getUserId());
         assertNotNull(result.getStoragePath());
         assertEquals(64, result.getContentHash().length());
         assertTrue(Files.exists(storage.load(result.getStoragePath())));
@@ -67,7 +68,7 @@ class KnowledgeDocumentIngestionPipelineTest {
                 "file", "image.png", "image/png", new byte[]{1});
 
         KnowledgeException exception = assertThrows(KnowledgeException.class,
-                () -> pipeline.ingest(file));
+                () -> pipeline.ingest(7L, file));
         assertEquals(KnowledgeErrorCode.UNSUPPORTED_DOCUMENT_TYPE, exception.getCode());
         assertFalse(storage.saveCalled);
     }
@@ -80,7 +81,7 @@ class KnowledgeDocumentIngestionPipelineTest {
                 "file", "empty.txt", "text/plain", new byte[0]);
 
         KnowledgeException exception = assertThrows(KnowledgeException.class,
-                () -> pipeline.ingest(file));
+                () -> pipeline.ingest(7L, file));
         assertEquals(KnowledgeErrorCode.EMPTY_UPLOAD_FILE, exception.getCode());
         assertFalse(storage.saveCalled);
     }
@@ -93,7 +94,7 @@ class KnowledgeDocumentIngestionPipelineTest {
                 "file", "blank.txt", "text/plain", "   ".getBytes(StandardCharsets.UTF_8));
 
         KnowledgeException exception = assertThrows(KnowledgeException.class,
-                () -> pipeline.ingest(file));
+                () -> pipeline.ingest(7L, file));
         assertEquals(KnowledgeErrorCode.EMPTY_DOCUMENT_CONTENT, exception.getCode());
         assertTrue(storage.deleteCalled);
         assertFalse(Files.exists(storage.savedPath));
@@ -102,12 +103,12 @@ class KnowledgeDocumentIngestionPipelineTest {
     private static class RecordingMapper implements KnowledgeDocumentMapper {
 
         @Override
-        public List<KnowledgeDocument> findAll() {
+        public List<KnowledgeDocument> findAll(Long userId) {
             throw new UnsupportedOperationException();
         }
 
         @Override
-        public KnowledgeDocument findById(Long id) {
+        public KnowledgeDocument findByIdAndUserId(Long id, Long userId) {
             throw new UnsupportedOperationException();
         }
 
@@ -117,7 +118,7 @@ class KnowledgeDocumentIngestionPipelineTest {
         }
 
         @Override
-        public int deleteById(Long id) {
+        public int deleteByIdAndUserId(Long id, Long userId) {
             throw new UnsupportedOperationException();
         }
 
@@ -150,12 +151,14 @@ class KnowledgeDocumentIngestionPipelineTest {
         }
 
         @Override
-        public List<KnowledgeDocumentChunk> findByDocumentId(Long documentId) {
+        public List<KnowledgeDocumentChunk> findByDocumentIdAndUserId(
+                Long documentId, Long userId) {
             return List.of();
         }
 
         @Override
-        public List<com.realproject.aicoach.rag.dto.KnowledgeSearchResult> searchSimilar(String embedding, int topK, double minScore) {
+        public List<com.realproject.aicoach.rag.dto.KnowledgeSearchResult> searchSimilar(
+                String embedding, Long userId, int topK, double minScore) {
             return List.of();
         }
 

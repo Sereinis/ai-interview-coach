@@ -35,13 +35,13 @@ public class KnowledgeDocumentServiceImpl implements KnowledgeDocumentService {
     }
 
     @Override
-    public List<KnowledgeDocument> findAll() {
-        return mapper.findAll();
+    public List<KnowledgeDocument> findAll(Long userId) {
+        return mapper.findAll(userId);
     }
 
     @Override
-    public KnowledgeDocument findById(Long id) {
-        KnowledgeDocument document = mapper.findById(id);
+    public KnowledgeDocument findById(Long userId, Long id) {
+        KnowledgeDocument document = mapper.findByIdAndUserId(id, userId);
         if (document == null) {
             throw new KnowledgeException(KnowledgeErrorCode.DOCUMENT_NOT_FOUND,
                     HttpStatus.NOT_FOUND, "Document not found: " + id);
@@ -50,41 +50,46 @@ public class KnowledgeDocumentServiceImpl implements KnowledgeDocumentService {
     }
 
     @Override
-    public KnowledgeDocument update(Long id, UpdateKnowledgeDocumentRequest request) {
+    public KnowledgeDocument update(
+            Long userId, Long id, UpdateKnowledgeDocumentRequest request) {
         KnowledgeDocument knowledgeDocument = new KnowledgeDocument();
         BeanUtils.copyProperties(request, knowledgeDocument);
         knowledgeDocument.setId(id);
+        knowledgeDocument.setUserId(userId);
         int affected = mapper.update(knowledgeDocument);
         if (affected == 0) {
             throw new KnowledgeException(KnowledgeErrorCode.DOCUMENT_NOT_FOUND,
                     HttpStatus.NOT_FOUND, "Document not found: " + id);
         }
-        return mapper.findById(id);
+        return mapper.findByIdAndUserId(id, userId);
     }
 
     @Override
-    public void delete(Long id) {
-        if (mapper.deleteById(id) == 0) {
+    public void delete(Long userId, Long id) {
+        if (mapper.deleteByIdAndUserId(id, userId) == 0) {
             throw new KnowledgeException(KnowledgeErrorCode.DOCUMENT_NOT_FOUND,
                     HttpStatus.NOT_FOUND, "Document not found: " + id);
         }
     }
 
     @Override
-    public KnowledgeDocument create(@Valid CreateKnowledgeDocumentRequest request) {
+    public KnowledgeDocument create(
+            Long userId, @Valid CreateKnowledgeDocumentRequest request) {
         KnowledgeDocument knowledgeDocument = new KnowledgeDocument();
         BeanUtils.copyProperties(request, knowledgeDocument);
+        knowledgeDocument.setUserId(userId);
         return mapper.insertAndReturn(knowledgeDocument);
     }
 
     @Transactional
     @Override
-    public KnowledgeDocument upload(MultipartFile file) {
-        return ingestionPipeline.ingest(file);
+    public KnowledgeDocument upload(Long userId, MultipartFile file) {
+        return ingestionPipeline.ingest(userId, file);
     }
 
     @Override
-    public List<KnowledgeDocumentChunk> findChunks(Long documentId) {
-        return chunkMapper.findByDocumentId(documentId);
+    public List<KnowledgeDocumentChunk> findChunks(Long userId, Long documentId) {
+        findById(userId, documentId);
+        return chunkMapper.findByDocumentIdAndUserId(documentId, userId);
     }
 }

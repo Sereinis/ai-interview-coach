@@ -29,7 +29,8 @@ class RagInterviewEvaluationServiceTest {
         KnowledgeRetriever retriever = mock(KnowledgeRetriever.class);
         InterviewEvaluationModel model = mock(InterviewEvaluationModel.class);
         List<KnowledgeSearchResult> sources = List.of(source());
-        when(retriever.search(any(KnowledgeSearchRequest.class))).thenReturn(sources);
+        when(retriever.search(org.mockito.ArgumentMatchers.eq(7L),
+                any(KnowledgeSearchRequest.class))).thenReturn(sources);
         when(model.evaluate(any(), any(), any(), any())).thenReturn(validResult());
 
         InterviewEvaluationResponse response = new RagInterviewEvaluationService(retriever, model)
@@ -46,7 +47,8 @@ class RagInterviewEvaluationServiceTest {
     void rejectsEvaluationWhenNoKnowledgeIsFound() {
         KnowledgeRetriever retriever = mock(KnowledgeRetriever.class);
         InterviewEvaluationModel model = mock(InterviewEvaluationModel.class);
-        when(retriever.search(any(KnowledgeSearchRequest.class))).thenReturn(List.of());
+        when(retriever.search(org.mockito.ArgumentMatchers.eq(7L),
+                any(KnowledgeSearchRequest.class))).thenReturn(List.of());
 
         InterviewException exception = assertThrows(InterviewException.class,
                 () -> new RagInterviewEvaluationService(retriever, model).evaluate(request()));
@@ -59,7 +61,8 @@ class RagInterviewEvaluationServiceTest {
     void rejectsOutOfRangeModelScores() {
         KnowledgeRetriever retriever = mock(KnowledgeRetriever.class);
         InterviewEvaluationModel model = mock(InterviewEvaluationModel.class);
-        when(retriever.search(any(KnowledgeSearchRequest.class))).thenReturn(List.of(source()));
+        when(retriever.search(org.mockito.ArgumentMatchers.eq(7L),
+                any(KnowledgeSearchRequest.class))).thenReturn(List.of(source()));
         when(model.evaluate(any(), any(), any(), any())).thenReturn(
                 new InterviewEvaluationModelResult(120, 80, 70, 75,
                         List.of(), List.of(), "建议", "参考答案"));
@@ -74,7 +77,8 @@ class RagInterviewEvaluationServiceTest {
     void convertsModelFailureToInterviewException() {
         KnowledgeRetriever retriever = mock(KnowledgeRetriever.class);
         InterviewEvaluationModel model = mock(InterviewEvaluationModel.class);
-        when(retriever.search(any(KnowledgeSearchRequest.class))).thenReturn(List.of(source()));
+        when(retriever.search(org.mockito.ArgumentMatchers.eq(7L),
+                any(KnowledgeSearchRequest.class))).thenReturn(List.of(source()));
         when(model.evaluate(any(), any(), any(), any()))
                 .thenThrow(new RuntimeException("provider unavailable"));
 
@@ -86,6 +90,7 @@ class RagInterviewEvaluationServiceTest {
 
     private static InterviewEvaluationRequest request() {
         return new InterviewEvaluationRequest(
+                7L,
                 "HashMap 的底层原理是什么？",
                 "HashMap 使用数组保存数据。",
                 "Java 集合", 3, 0.55);

@@ -31,7 +31,7 @@ public class RagInterviewEvaluationService implements InterviewEvaluationService
     @Override
     public InterviewEvaluationResponse evaluate(InterviewEvaluationRequest request) {
         String retrievalQuery = request.topic().trim() + "\n" + request.question().trim();
-        List<KnowledgeSearchResult> sources = knowledgeRetriever.search(
+        List<KnowledgeSearchResult> sources = knowledgeRetriever.search(request.userId(),
                 new KnowledgeSearchRequest(retrievalQuery,
                         request.effectiveTopK(), request.effectiveMinScore()));
 

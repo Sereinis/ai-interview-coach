@@ -26,13 +26,15 @@ class PgVectorKnowledgeRetrieverTest {
         KnowledgeDocumentChunkMapper mapper = mock(KnowledgeDocumentChunkMapper.class);
         List<KnowledgeSearchResult> expected = List.of(
                 new KnowledgeSearchResult(1L, 2L, "娴嬭瘯鏂囨。", 0, "Spring Boot", 2, 0.92, null));
-        when(mapper.searchSimilar(anyString(), eq(3), eq(0.6))).thenReturn(expected);
+        when(mapper.searchSimilar(anyString(), eq(7L), eq(3), eq(0.6)))
+                .thenReturn(expected);
 
         PgVectorKnowledgeRetriever service = new PgVectorKnowledgeRetriever(new SpringAiEmbeddingService(model), mapper);
-        List<KnowledgeSearchResult> actual = service.search(new KnowledgeSearchRequest("Spring Boot", 3, 0.6));
+        List<KnowledgeSearchResult> actual = service.search(
+                7L, new KnowledgeSearchRequest("Spring Boot", 3, 0.6));
 
         assertEquals(expected, actual);
-        verify(mapper).searchSimilar(anyString(), eq(3), eq(0.6));
+        verify(mapper).searchSimilar(anyString(), eq(7L), eq(3), eq(0.6));
     }
 
     @Test
@@ -40,7 +42,8 @@ class PgVectorKnowledgeRetrieverTest {
         PgVectorKnowledgeRetriever service = new PgVectorKnowledgeRetriever(
                 mock(EmbeddingService.class), mock(KnowledgeDocumentChunkMapper.class));
         assertThrows(IllegalArgumentException.class,
-                () -> service.search(new KnowledgeSearchRequest("  ", 3, null)));
+                () -> service.search(7L,
+                        new KnowledgeSearchRequest("  ", 3, null)));
     }
 
     @Test
@@ -48,12 +51,13 @@ class PgVectorKnowledgeRetrieverTest {
         EmbeddingModel model = mock(EmbeddingModel.class);
         when(model.embed(anyString())).thenReturn(new float[1024]);
         KnowledgeDocumentChunkMapper mapper = mock(KnowledgeDocumentChunkMapper.class);
-        when(mapper.searchSimilar(anyString(), anyInt(), anyDouble())).thenReturn(List.of());
+        when(mapper.searchSimilar(anyString(), eq(7L), anyInt(), anyDouble()))
+                .thenReturn(List.of());
         PgVectorKnowledgeRetriever service = new PgVectorKnowledgeRetriever(new SpringAiEmbeddingService(model), mapper);
 
-        service.search(new KnowledgeSearchRequest("query", null, null));
+        service.search(7L, new KnowledgeSearchRequest("query", null, null));
 
-        verify(mapper).searchSimilar(anyString(), eq(3), eq(0.55));
+        verify(mapper).searchSimilar(anyString(), eq(7L), eq(3), eq(0.55));
     }
 }
 

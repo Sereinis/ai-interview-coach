@@ -29,7 +29,8 @@ class RagInterviewFollowUpServiceTest {
         KnowledgeRetriever retriever = mock(KnowledgeRetriever.class);
         InterviewFollowUpModel model = mock(InterviewFollowUpModel.class);
         List<KnowledgeSearchResult> sources = List.of(source());
-        when(retriever.search(any(KnowledgeSearchRequest.class))).thenReturn(sources);
+        when(retriever.search(org.mockito.ArgumentMatchers.eq(7L),
+                any(KnowledgeSearchRequest.class))).thenReturn(sources);
         when(model.generate(any(), any(), any(), any(), any())).thenReturn(validResult());
 
         InterviewFollowUpResponse response = new RagInterviewFollowUpService(retriever, model)
@@ -50,7 +51,8 @@ class RagInterviewFollowUpServiceTest {
     void doesNotCallModelWhenKnowledgeIsMissing() {
         KnowledgeRetriever retriever = mock(KnowledgeRetriever.class);
         InterviewFollowUpModel model = mock(InterviewFollowUpModel.class);
-        when(retriever.search(any(KnowledgeSearchRequest.class))).thenReturn(List.of());
+        when(retriever.search(org.mockito.ArgumentMatchers.eq(7L),
+                any(KnowledgeSearchRequest.class))).thenReturn(List.of());
 
         InterviewException exception = assertThrows(InterviewException.class,
                 () -> new RagInterviewFollowUpService(retriever, model).generate(request()));
@@ -63,7 +65,8 @@ class RagInterviewFollowUpServiceTest {
     void rejectsQuestionThatRepeatsPreviousQuestion() {
         KnowledgeRetriever retriever = mock(KnowledgeRetriever.class);
         InterviewFollowUpModel model = mock(InterviewFollowUpModel.class);
-        when(retriever.search(any(KnowledgeSearchRequest.class))).thenReturn(List.of(source()));
+        when(retriever.search(org.mockito.ArgumentMatchers.eq(7L),
+                any(KnowledgeSearchRequest.class))).thenReturn(List.of(source()));
         when(model.generate(any(), any(), any(), any(), any())).thenReturn(
                 new InterviewFollowUpModelResult(
                         " HashMap 的底层原理是什么？ ",
@@ -79,7 +82,8 @@ class RagInterviewFollowUpServiceTest {
     void convertsModelFailureToInterviewException() {
         KnowledgeRetriever retriever = mock(KnowledgeRetriever.class);
         InterviewFollowUpModel model = mock(InterviewFollowUpModel.class);
-        when(retriever.search(any(KnowledgeSearchRequest.class))).thenReturn(List.of(source()));
+        when(retriever.search(org.mockito.ArgumentMatchers.eq(7L),
+                any(KnowledgeSearchRequest.class))).thenReturn(List.of(source()));
         when(model.generate(any(), any(), any(), any(), any()))
                 .thenThrow(new RuntimeException("provider unavailable"));
 
@@ -91,6 +95,7 @@ class RagInterviewFollowUpServiceTest {
 
     private static InterviewFollowUpRequest request() {
         return new InterviewFollowUpRequest(
+                7L,
                 "HashMap 的底层原理是什么？",
                 "HashMap 使用数组保存数据。",
                 "Java 集合",

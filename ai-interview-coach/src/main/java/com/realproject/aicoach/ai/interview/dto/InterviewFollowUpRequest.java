@@ -12,6 +12,7 @@ import jakarta.validation.constraints.Size;
 import java.util.List;
 
 public record InterviewFollowUpRequest(
+        Long userId,
         @NotBlank(message = "previousQuestion must not be blank")
         @Size(max = 2000, message = "previousQuestion must not exceed 2000 characters")
         String previousQuestion,

@@ -22,6 +22,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -59,7 +60,8 @@ class AuthControllerTest {
     @Test
     void logsInAndReturnsBearerToken() throws Exception {
         when(authService.login(any())).thenReturn(new LoginResponse(
-                "Bearer", "signed.jwt.token", 7200, user()));
+                "Bearer", "signed.jwt.token", 7200,
+                "refresh-token", 2592000, user()));
 
         mockMvc.perform(post("/api/auth/login")
                         .contentType("application/json")
@@ -68,7 +70,8 @@ class AuthControllerTest {
                                 """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.tokenType").value("Bearer"))
-                .andExpect(jsonPath("$.accessToken").value("signed.jwt.token"));
+                .andExpect(jsonPath("$.accessToken").value("signed.jwt.token"))
+                .andExpect(jsonPath("$.refreshToken").value("refresh-token"));
     }
 
     @Test
@@ -99,6 +102,54 @@ class AuthControllerTest {
                                 {"username":"a","email":"bad","password":"123"}
                                 """))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void updatesCurrentUserProfile() throws Exception {
+        when(authService.updateProfile(org.mockito.ArgumentMatchers.eq(1L), any()))
+                .thenReturn(new UserResponse(
+                        1L, "serein", "new@example.com", "USER", "ACTIVE", null));
+
+        mockMvc.perform(put("/api/auth/me/profile")
+                        .with(authentication(auth()))
+                        .contentType("application/json")
+                        .content("""
+                                {"email":"new@example.com"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value("new@example.com"));
+    }
+
+    @Test
+    void changesCurrentUserPassword() throws Exception {
+        mockMvc.perform(put("/api/auth/me/password")
+                        .with(authentication(auth()))
+                        .contentType("application/json")
+                        .content("""
+                                {
+                                  "currentPassword":"password123",
+                                  "newPassword":"new-password123"
+                                }
+                                """))
+                .andExpect(status().isNoContent());
+
+        org.mockito.Mockito.verify(authService)
+                .changePassword(org.mockito.ArgumentMatchers.eq(1L), any());
+    }
+
+    @Test
+    void rejectsProfileUpdateWithoutToken() throws Exception {
+        mockMvc.perform(put("/api/auth/me/profile")
+                        .contentType("application/json")
+                        .content("""
+                                {"email":"new@example.com"}
+                                """))
+                .andExpect(status().isUnauthorized());
+    }
+
+    private static UsernamePasswordAuthenticationToken auth() {
+        return new UsernamePasswordAuthenticationToken(
+                new AuthenticatedUser(1L, "serein", "USER"), null, List.of());
     }
 
     private static UserResponse user() {

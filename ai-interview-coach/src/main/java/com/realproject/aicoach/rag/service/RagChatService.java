@@ -41,8 +41,8 @@ public class RagChatService {
      * @param request 用户问题
      * @return 固答
      */
-    public RagChatResponse chat(RagChatRequest request) {
-        List<KnowledgeSearchResult> sources = knowledgeRetriever.search(
+    public RagChatResponse chat(Long userId, RagChatRequest request) {
+        List<KnowledgeSearchResult> sources = knowledgeRetriever.search(userId,
                 new KnowledgeSearchRequest(request.question(), request.effectiveTopK(), request.effectiveMinScore()));
 
         if (sources.isEmpty()) {
@@ -65,8 +65,8 @@ public class RagChatService {
      * @param request 用户问题
      * @return 流式响应
      */
-    public Flux<String> streamChat(RagChatRequest request) {
-        List<KnowledgeSearchResult> sources = knowledgeRetriever.search(
+    public Flux<String> streamChat(Long userId, RagChatRequest request) {
+        List<KnowledgeSearchResult> sources = knowledgeRetriever.search(userId,
                 new KnowledgeSearchRequest(request.question(), request.effectiveTopK(), request.effectiveMinScore()));
         if (sources.isEmpty()) {
             return Flux.just("知识库中没有可用资料，暂时无法回答该问题。");
@@ -79,10 +79,10 @@ public class RagChatService {
      * @param request 用户问题
      * @return 流式响应事件
      */
-    public Flux<RagStreamEvent> streamChatEvents(RagChatRequest request) {
+    public Flux<RagStreamEvent> streamChatEvents(Long userId, RagChatRequest request) {
         return Flux.defer(() -> {
             try {
-                List<KnowledgeSearchResult> sources = knowledgeRetriever.search(
+                List<KnowledgeSearchResult> sources = knowledgeRetriever.search(userId,
                         new KnowledgeSearchRequest(request.question(), request.effectiveTopK(), request.effectiveMinScore()));
                 if (sources.isEmpty()) {
                     return Flux.just(RagStreamEvent.content("知识库中没有可用资料，暂时无法回答该问题。"), RagStreamEvent.done());

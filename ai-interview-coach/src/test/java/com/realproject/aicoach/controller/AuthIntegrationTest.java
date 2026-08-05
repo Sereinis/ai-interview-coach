@@ -16,6 +16,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -77,5 +78,70 @@ class AuthIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.username").value(username))
                 .andExpect(jsonPath("$.email").value(email));
+    }
+
+    @Test
+    void updatesEmailAndChangesPasswordEndToEnd() throws Exception {
+        String username = "profile_" + Math.abs(System.nanoTime() % 1_000_000_000L);
+        String email = username + "@example.com";
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType("application/json")
+                        .content("""
+                                {
+                                  "username":"%s",
+                                  "email":"%s",
+                                  "password":"password123"
+                                }
+                                """.formatted(username, email)))
+                .andExpect(status().isCreated());
+
+        String token = login(username, "password123", status().isOk());
+        String updatedEmail = "updated_" + email;
+
+        mockMvc.perform(put("/api/auth/me/profile")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType("application/json")
+                        .content("""
+                                {"email":"%s"}
+                                """.formatted(updatedEmail.toUpperCase())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value(updatedEmail));
+
+        mockMvc.perform(put("/api/auth/me/password")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType("application/json")
+                        .content("""
+                                {
+                                  "currentPassword":"password123",
+                                  "newPassword":"new-password123"
+                                }
+                                """))
+                .andExpect(status().isNoContent());
+
+        login(username, "password123", status().isUnauthorized());
+        String newToken = login(username, "new-password123", status().isOk());
+
+        mockMvc.perform(get("/api/auth/me")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + newToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value(updatedEmail));
+    }
+
+    private String login(
+            String username,
+            String password,
+            org.springframework.test.web.servlet.ResultMatcher expectedStatus)
+            throws Exception {
+        String body = mockMvc.perform(post("/api/auth/login")
+                        .contentType("application/json")
+                        .content("""
+                                {"username":"%s","password":"%s"}
+                                """.formatted(username, password)))
+                .andExpect(expectedStatus)
+                .andReturn().getResponse().getContentAsString();
+        JsonNode response = objectMapper.readTree(body);
+        return response.has("accessToken")
+                ? response.get("accessToken").asText()
+                : null;
     }
 }

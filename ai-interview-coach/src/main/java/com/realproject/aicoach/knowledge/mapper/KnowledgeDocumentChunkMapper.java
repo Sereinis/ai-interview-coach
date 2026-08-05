@@ -11,10 +11,13 @@ public interface KnowledgeDocumentChunkMapper {
 
     int insertBatch(@Param("chunks") List<KnowledgeDocumentChunk> chunks);
 
-    List<KnowledgeDocumentChunk> findByDocumentId(Long documentId);
+    List<KnowledgeDocumentChunk> findByDocumentIdAndUserId(
+            @Param("documentId") Long documentId,
+            @Param("userId") Long userId);
 
     List<com.realproject.aicoach.rag.dto.KnowledgeSearchResult> searchSimilar(
             @Param("embedding") String embedding,
+            @Param("userId") Long userId,
             @Param("topK") int topK,
             @Param("minScore") double minScore);
 }

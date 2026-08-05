@@ -125,7 +125,7 @@ public class InterviewSessionServiceImpl implements InterviewSessionService {
         //生成evaluationResponse
         InterviewEvaluationResponse evaluation = evaluationService.evaluate(
                 new InterviewEvaluationRequest(
-                        currentRound.getQuestion(), request.answer(), session.getTopic(),
+                        userId, currentRound.getQuestion(), request.answer(), session.getTopic(),
                         request.effectiveTopK(), request.effectiveMinScore()));
 
         currentRound.setAnswer(request.answer().trim());
@@ -144,7 +144,7 @@ public class InterviewSessionServiceImpl implements InterviewSessionService {
         if (canContinue) {
             InterviewFollowUpResponse followUp = followUpService.generate(
                     new InterviewFollowUpRequest(
-                            currentRound.getQuestion(), request.answer(), session.getTopic(),
+                            userId, currentRound.getQuestion(), request.answer(), session.getTopic(),
                             evaluation.missingPoints(), request.effectiveTopK(),
                             request.effectiveMinScore()));
             nextRound = InterviewRound.builder()

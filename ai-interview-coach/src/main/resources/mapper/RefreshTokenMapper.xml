@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.realproject.aicoach.auth.mapper.RefreshTokenMapper">
+
+    <resultMap id="refreshTokenResultMap"
+               type="com.realproject.aicoach.auth.entity.RefreshToken">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="tokenHash" column="token_hash"/>
+        <result property="expiresAt" column="expires_at"/>
+        <result property="revokedAt" column="revoked_at"/>
+        <result property="replacedByTokenId" column="replaced_by_token_id"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <sql id="refreshTokenColumns">
+        id, user_id, token_hash, expires_at,
+        revoked_at, replaced_by_token_id, created_at
+    </sql>
+
+    <select id="insertAndReturn"
+            parameterType="com.realproject.aicoach.auth.entity.RefreshToken"
+            resultMap="refreshTokenResultMap"
+            flushCache="true"
+            affectData="true">
+        INSERT INTO auth_refresh_token (user_id, token_hash, expires_at)
+        VALUES (#{userId}, #{tokenHash}, #{expiresAt})
+        RETURNING <include refid="refreshTokenColumns"/>
+    </select>
+
+    <select id="findByHashForUpdate" resultMap="refreshTokenResultMap">
+        SELECT <include refid="refreshTokenColumns"/>
+        FROM auth_refresh_token
+        WHERE token_hash = #{tokenHash}
+        FOR UPDATE
+    </select>
+
+    <update id="revokeAndReplace">
+        UPDATE auth_refresh_token
+        SET revoked_at = CURRENT_TIMESTAMP,
+            replaced_by_token_id = #{replacementId}
+        WHERE id = #{id}
+          AND revoked_at IS NULL
+    </update>
+
+    <update id="revokeByHash">
+        UPDATE auth_refresh_token
+        SET revoked_at = CURRENT_TIMESTAMP
+        WHERE token_hash = #{tokenHash}
+          AND revoked_at IS NULL
+    </update>
+
+    <update id="revokeAllActiveByUserId">
+        UPDATE auth_refresh_token
+        SET revoked_at = CURRENT_TIMESTAMP
+        WHERE user_id = #{userId}
+          AND revoked_at IS NULL
+    </update>
+</mapper>

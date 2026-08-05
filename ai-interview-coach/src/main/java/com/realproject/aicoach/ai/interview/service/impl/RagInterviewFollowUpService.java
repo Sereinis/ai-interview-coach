@@ -31,7 +31,7 @@ public class RagInterviewFollowUpService implements InterviewFollowUpService {
     @Override
     public InterviewFollowUpResponse generate(InterviewFollowUpRequest request) {
         String retrievalQuery = buildRetrievalQuery(request);
-        List<KnowledgeSearchResult> sources = knowledgeRetriever.search(
+        List<KnowledgeSearchResult> sources = knowledgeRetriever.search(request.userId(),
                 new KnowledgeSearchRequest(retrievalQuery,
                         request.effectiveTopK(), request.effectiveMinScore()));
 

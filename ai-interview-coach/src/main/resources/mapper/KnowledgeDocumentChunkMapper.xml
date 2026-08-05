@@ -12,11 +12,14 @@
         </foreach>
     </insert>
 
-    <select id="findByDocumentId" resultType="com.realproject.aicoach.knowledge.entity.KnowledgeDocumentChunk">
-        SELECT id, document_id, chunk_index, content, token_count, created_at
-        FROM knowledge_document_chunk
-        WHERE document_id = #{documentId}
-        ORDER BY chunk_index
+    <select id="findByDocumentIdAndUserId" resultType="com.realproject.aicoach.knowledge.entity.KnowledgeDocumentChunk">
+        SELECT c.id, c.document_id, c.chunk_index, c.content,
+               c.token_count, c.created_at
+        FROM knowledge_document_chunk c
+        INNER JOIN knowledge_document d ON d.id = c.document_id
+        WHERE c.document_id = #{documentId}
+          AND d.user_id = #{userId}
+        ORDER BY c.chunk_index
     </select>
 
     <select id="searchSimilar" resultType="com.realproject.aicoach.rag.dto.KnowledgeSearchResult">
@@ -31,6 +34,7 @@
         FROM knowledge_document_chunk c
         JOIN knowledge_document d ON d.id = c.document_id
         WHERE c.embedding IS NOT NULL
+          AND d.user_id = #{userId}
           AND 1 - (c.embedding &lt;=&gt; CAST(#{embedding} AS vector)) &gt;= #{minScore}
         ORDER BY c.embedding &lt;=&gt; CAST(#{embedding} AS vector)
         LIMIT #{topK}

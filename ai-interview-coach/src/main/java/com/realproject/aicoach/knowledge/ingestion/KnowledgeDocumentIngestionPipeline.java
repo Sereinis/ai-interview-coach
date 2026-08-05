@@ -40,7 +40,7 @@ public class KnowledgeDocumentIngestionPipeline {
         this.chunkIndexer = chunkIndexer;
     }
 
-    public KnowledgeDocument ingest(MultipartFile file) {
+    public KnowledgeDocument ingest(Long userId, MultipartFile file) {
     // 检查文件是否为空抛出异常
         if (file == null || file.isEmpty()) {
             throw new KnowledgeException(KnowledgeErrorCode.EMPTY_UPLOAD_FILE,
@@ -83,6 +83,7 @@ public class KnowledgeDocumentIngestionPipeline {
             }
             // 构建文档实体
             KnowledgeDocument document = KnowledgeDocument.builder()
+                    .userId(userId)
                     .title(buildTitle(originalFilename, extension))
                     .sourceType(toSourceType(normalizedExtension))
                     .fileName(originalFilename)

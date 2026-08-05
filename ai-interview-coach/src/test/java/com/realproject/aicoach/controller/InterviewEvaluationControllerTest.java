@@ -3,10 +3,14 @@ package com.realproject.aicoach.controller;
 import com.realproject.aicoach.ai.interview.controller.InterviewEvaluationController;
 import com.realproject.aicoach.ai.interview.dto.InterviewEvaluationResponse;
 import com.realproject.aicoach.ai.interview.service.InterviewEvaluationService;
+import com.realproject.aicoach.auth.config.SecurityConfig;
+import com.realproject.aicoach.auth.security.AuthenticatedUser;
+import com.realproject.aicoach.auth.security.JwtService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -14,12 +18,13 @@ import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(InterviewEvaluationController.class)
-@AutoConfigureMockMvc(addFilters = false)
+@Import(SecurityConfig.class)
 class InterviewEvaluationControllerTest {
 
     @Autowired
@@ -27,6 +32,9 @@ class InterviewEvaluationControllerTest {
 
     @MockitoBean
     private InterviewEvaluationService evaluationService;
+
+    @MockitoBean
+    private JwtService jwtService;
 
     @Test
     void returnsStructuredEvaluation() throws Exception {
@@ -40,6 +48,7 @@ class InterviewEvaluationControllerTest {
                         List.of()));
 
         mockMvc.perform(post("/api/interview/evaluations")
+                        .with(authentication(auth()))
                         .contentType("application/json")
                         .content("""
                                 {
@@ -58,6 +67,7 @@ class InterviewEvaluationControllerTest {
     @Test
     void rejectsBlankAnswer() throws Exception {
         mockMvc.perform(post("/api/interview/evaluations")
+                        .with(authentication(auth()))
                         .contentType("application/json")
                         .content("""
                                 {
@@ -69,5 +79,10 @@ class InterviewEvaluationControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
                 .andExpect(jsonPath("$.fieldErrors.answer").value("answer must not be blank"));
+    }
+
+    private static UsernamePasswordAuthenticationToken auth() {
+        return new UsernamePasswordAuthenticationToken(
+                new AuthenticatedUser(7L, "serein", "USER"), null, List.of());
     }
 }

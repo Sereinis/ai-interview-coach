@@ -32,11 +32,11 @@ class RagChatServiceTest {
     void retrievesContextAndAsksModelToAnswer() {
         KnowledgeRetriever searchService = mock(KnowledgeRetriever.class);
         ChatService chatService = mock(ChatService.class);
-        when(searchService.search(any(KnowledgeSearchRequest.class))).thenReturn(List.of(source()));
+        when(searchService.search(eq(7L), any(KnowledgeSearchRequest.class))).thenReturn(List.of(source()));
         when(chatService.chat(anyString(), anyString())).thenReturn("它可以简化配置。[资料1]");
 
         RagChatResponse response = new RagChatService(searchService, chatService)
-                .chat(new RagChatRequest("Spring Boot 有什么作用？", 3, 0.55));
+                .chat(7L, new RagChatRequest("Spring Boot 有什么作用？", 3, 0.55));
 
         assertEquals("它可以简化配置。[资料1]", response.answer());
         assertEquals(List.of(source()), response.sources());
@@ -47,10 +47,10 @@ class RagChatServiceTest {
     void doesNotCallModelWhenKnowledgeBaseIsEmpty() {
         KnowledgeRetriever searchService = mock(KnowledgeRetriever.class);
         ChatService chatService = mock(ChatService.class);
-        when(searchService.search(any(KnowledgeSearchRequest.class))).thenReturn(List.of());
+        when(searchService.search(eq(7L), any(KnowledgeSearchRequest.class))).thenReturn(List.of());
 
         RagChatResponse response = new RagChatService(searchService, chatService)
-                .chat(new RagChatRequest("问题", null, null));
+                .chat(7L, new RagChatRequest("问题", null, null));
 
         assertTrue(response.sources().isEmpty());
         verifyNoInteractions(chatService);
@@ -60,13 +60,13 @@ class RagChatServiceTest {
     void streamsRetrievedAnswer() {
         KnowledgeRetriever searchService = mock(KnowledgeRetriever.class);
         ChatService chatService = mock(ChatService.class);
-        when(searchService.search(any(KnowledgeSearchRequest.class))).thenReturn(List.of(source()));
+        when(searchService.search(eq(7L), any(KnowledgeSearchRequest.class))).thenReturn(List.of(source()));
         when(chatService.streamChat(anyString(), anyString()))
                 .thenReturn(reactor.core.publisher.Flux.just("库存", "预占18分钟"));
 
         assertEquals(List.of("库存", "预占18分钟"),
                 new RagChatService(searchService, chatService)
-                        .streamChat(new RagChatRequest("库存多久？", 3, 0.55))
+                        .streamChat(7L, new RagChatRequest("库存多久？", 3, 0.55))
                         .collectList().block());
     }
 
@@ -74,12 +74,12 @@ class RagChatServiceTest {
     void convertsModelFailureToErrorAndDoneEvents() {
         KnowledgeRetriever searchService = mock(KnowledgeRetriever.class);
         ChatService chatService = mock(ChatService.class);
-        when(searchService.search(any(KnowledgeSearchRequest.class))).thenReturn(List.of(source()));
+        when(searchService.search(eq(7L), any(KnowledgeSearchRequest.class))).thenReturn(List.of(source()));
         when(chatService.streamChat(anyString(), anyString()))
                 .thenReturn(reactor.core.publisher.Flux.error(new RuntimeException("provider unavailable")));
 
         List<RagStreamEvent> events = new RagChatService(searchService, chatService)
-                .streamChatEvents(new RagChatRequest("问题", 3, 0.55))
+                .streamChatEvents(7L, new RagChatRequest("问题", 3, 0.55))
                 .collectList().block();
 
         assertEquals(List.of("sources", "error", "done"),
@@ -89,11 +89,11 @@ class RagChatServiceTest {
     @Test
     void convertsSearchFailureToErrorAndDoneEvents() {
         KnowledgeRetriever searchService = mock(KnowledgeRetriever.class);
-        when(searchService.search(any(KnowledgeSearchRequest.class)))
+        when(searchService.search(eq(7L), any(KnowledgeSearchRequest.class)))
                 .thenThrow(new RuntimeException("database unavailable"));
 
         List<RagStreamEvent> events = new RagChatService(searchService, mock(ChatService.class))
-                .streamChatEvents(new RagChatRequest("问题", 3, 0.55))
+                .streamChatEvents(7L, new RagChatRequest("问题", 3, 0.55))
                 .collectList().block();
 
         assertEquals(List.of("error", "done"),
@@ -104,12 +104,12 @@ class RagChatServiceTest {
     void wrapsModelFailureForNormalResponse() {
         KnowledgeRetriever searchService = mock(KnowledgeRetriever.class);
         ChatService chatService = mock(ChatService.class);
-        when(searchService.search(any(KnowledgeSearchRequest.class))).thenReturn(List.of(source()));
+        when(searchService.search(eq(7L), any(KnowledgeSearchRequest.class))).thenReturn(List.of(source()));
         when(chatService.chat(anyString(), anyString())).thenThrow(new RuntimeException("provider down"));
 
         RagException exception = assertThrows(RagException.class,
                 () -> new RagChatService(searchService, chatService)
-                        .chat(new RagChatRequest("问题", 3, 0.55)));
+                        .chat(7L, new RagChatRequest("问题", 3, 0.55)));
         assertEquals(RagErrorCode.RAG_MODEL_FAILED, exception.getCode());
     }
 }
