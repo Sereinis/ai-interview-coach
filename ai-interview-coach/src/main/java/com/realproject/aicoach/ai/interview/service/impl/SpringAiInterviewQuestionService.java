@@ -1,6 +1,6 @@
-package com.realproject.aicoach.ai.interview.impl;
+package com.realproject.aicoach.ai.interview.service.impl;
 
-import com.realproject.aicoach.ai.interview.InterviewQuestionService;
+import com.realproject.aicoach.ai.interview.service.InterviewQuestionService;
 import com.realproject.aicoach.ai.interview.dto.InterviewQuestionRequest;
 import com.realproject.aicoach.ai.interview.dto.InterviewQuestionResponse;
 import org.springframework.ai.chat.client.ChatClient;

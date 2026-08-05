@@ -2,7 +2,7 @@ package com.realproject.aicoach.ai.interview.controller;
 
 import com.realproject.aicoach.ai.interview.dto.InterviewQuestionRequest;
 import com.realproject.aicoach.ai.interview.dto.InterviewQuestionResponse;
-import com.realproject.aicoach.ai.interview.InterviewQuestionService;
+import com.realproject.aicoach.ai.interview.service.InterviewQuestionService;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.PostMapping;
