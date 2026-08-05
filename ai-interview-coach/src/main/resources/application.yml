@@ -1,5 +1,7 @@
 
 spring:
+  autoconfigure:
+    exclude: org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
   servlet:
     multipart:
       max-file-size: 10MB
@@ -35,6 +37,9 @@ server:
 app:
   storage:
     document-path: ./storage/documents
+  jwt:
+    secret: ${JWT_SECRET:change-this-development-secret-at-least-32-bytes}
+    expiration-seconds: ${JWT_EXPIRATION_SECONDS:720000}
 
 mybatis:
   mapper-locations: classpath:mapper/*.xml

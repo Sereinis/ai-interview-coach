@@ -4,6 +4,7 @@ import com.realproject.aicoach.common.response.ErrorResponse;
 import com.realproject.aicoach.rag.exception.RagException;
 import com.realproject.aicoach.knowledge.exception.KnowledgeException;
 import com.realproject.aicoach.ai.interview.exception.InterviewException;
+import com.realproject.aicoach.auth.exception.AuthException;
 import org.springframework.http.ResponseEntity;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -20,6 +21,13 @@ import java.util.Map;
 @RestControllerAdvice
 @Slf4j
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(AuthException.class)
+    public ResponseEntity<ErrorResponse> handleAuthException(AuthException exception) {
+        ErrorResponse response = new ErrorResponse(
+                exception.getCode().name(), exception.getMessage(), Map.of());
+        return ResponseEntity.status(exception.getStatus()).body(response);
+    }
 
     @ExceptionHandler(InterviewException.class)
     public ResponseEntity<ErrorResponse> handleInterviewException(InterviewException exception) {
