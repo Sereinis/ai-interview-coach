@@ -1,90 +1,181 @@
 # AI Interview Coach
 
-一个面向 Java 后端实习求职者的 AI 面试教练系统。项目采用 Spring Boot + Spring AI + PostgreSQL/PGVector + MyBatis + Vue 3 构建，覆盖用户认证、个人知识库、RAG 检索问答和模拟面试等完整链路。
+基于 Spring AI、PostgreSQL/PGVector 和 Vue 3 构建的多用户 AI 面试教练平台。
 
-## 项目功能
+用户可以上传自己的学习资料，系统会完成文档解析、文本分块和向量化，然后通过 RAG（Retrieval-Augmented Generation，检索增强生成）回答问题，并提供模拟面试、追问和回答评价功能。
 
-- 用户注册、登录、JWT Access Token 与 Refresh Token 自动刷新
-- 修改个人资料、修改密码、主动退出和 Refresh Token 轮换
-- 知识库文档上传、文本/PDF 解析、文本分块和向量入库
-- 按用户隔离知识库数据，避免不同用户互相检索到文档
-- 基于 PGVector 的相似度检索和阈值过滤
-- 普通 AI 对话与基于知识库的 RAG 问答
-- RAG SSE 流式回答，浏览器实时显示模型输出
-- 模拟面试会话、题目生成、追问、回答评价、历史和统计
-- Vue 前端工作台、统一 API 配置、全局错误 Toast、路由懒加载
+> 项目定位：Java 后端 / AI 应用开发实习求职项目。重点展示 Spring Boot、Spring AI、RAG、向量数据库、JWT 安全和 Vue 前后端联调能力。
+
+## 功能概览
+
+- 用户注册、登录、个人资料修改
+- JWT Access Token + Refresh Token 自动刷新
+- Refresh Token 轮换、安全退出和修改密码后令牌撤销
+- TXT/PDF 文档上传、解析、TextChunk 分块
+- Embedding 向量生成与 PGVector 存储
+- 基于用户隔离的知识库管理和相似度检索
+- 相似度阈值过滤，减少无关文本进入上下文
+- 普通 AI 对话和 RAG 问答
+- SSE 流式输出，浏览器实时显示模型回答
+- 模拟面试：生成题目、提交回答、追问、评价、历史记录和统计
+- Vue 3 前端工作台、路由守卫、Axios 请求封装和全局错误提示
 - Docker/Nginx 前端生产构建配置
 
 ## 技术栈
 
-### 后端
+| 分类 | 技术 |
+|---|---|
+| 后端语言 | Java 21 |
+| 后端框架 | Spring Boot 3.5 |
+| AI 接入 | Spring AI 1.1、ChatClient、EmbeddingModel |
+| 安全认证 | Spring Security、JWT、Refresh Token |
+| 数据访问 | MyBatis、Spring JDBC |
+| 数据库 | PostgreSQL 17、PGVector |
+| 数据库迁移 | Flyway |
+| 文档解析 | Apache PDFBox、Java 文本处理 |
+| 接口文档 | Springdoc OpenAPI / Swagger UI |
+| 前端 | Vue 3、Vue Router、Pinia、Axios |
+| 前端构建 | Vite |
+| 部署准备 | Docker、Nginx |
 
-- Java 21
-- Spring Boot 3.5
-- Spring AI 1.1
-- Spring Security + JWT
-- MyBatis
-- PostgreSQL + PGVector
-- Flyway
-- PDFBox
-- Springdoc OpenAPI
+## 系统架构
 
-### 前端
+```mermaid
+flowchart LR
+    B[浏览器 Vue 3] -->|Axios / Fetch / SSE| N[Spring Boot API]
+    N --> A[认证模块]
+    N --> K[知识库模块]
+    N --> R[RAG 模块]
+    N --> I[模拟面试模块]
+    A --> DB[(PostgreSQL)]
+    K --> DB
+    R --> DB
+    I --> DB
+    K --> E[Embedding 模型]
+    R --> C[Chat 模型]
+    I --> C
+```
 
-- Vue 3
-- Vue Router
-- Pinia
-- Axios
-- Vite
-- Nginx
-
-## 系统结构
+## RAG 核心流程
 
 ```text
-浏览器 Vue 3
-   |
-   | Axios / Fetch + JWT + SSE
-   v
-Spring Boot REST API
-   |
-   +-- auth       用户、JWT、Refresh Token
-   +-- knowledge  文档上传、解析、分块、向量索引
-   +-- rag        相似度检索、上下文组装、流式问答
-   +-- interview  模拟面试、追问、评价、历史统计
-   +-- ai         ChatClient、Embedding、面试模型适配
-   |
-   +-- PostgreSQL / PGVector
-   +-- 外部大模型与 Embedding 服务
+上传 TXT/PDF
+    ↓
+文档解析
+    ↓
+TextChunk 分块
+    ↓
+Embedding 模型生成向量
+    ↓
+文本块和向量写入 PostgreSQL/PGVector
+
+用户提问
+    ↓
+问题向量化
+    ↓
+按当前用户过滤并进行向量相似度检索
+    ↓
+相似度阈值过滤
+    ↓
+拼接上下文和 Prompt
+    ↓
+Chat 模型生成答案
+    ↓
+通过 SSE 增量返回前端
+```
+
+## 项目结构
+
+```text
+ai-interview-coach/
+├── src/main/java/com/realproject/aicoach/
+│   ├── ai/              # Chat、Embedding 和面试模型适配
+│   ├── auth/            # 注册、登录、JWT、Refresh Token
+│   ├── common/          # 通用响应、异常处理和 OpenAPI 配置
+│   ├── knowledge/       # 文档上传、解析、分块、向量索引
+│   ├── rag/             # 向量检索、上下文组装和 RAG 问答
+│   └── interview/       # 模拟面试、追问、评价、历史统计
+├── src/main/resources/
+│   ├── db/migration/    # Flyway 数据库迁移脚本
+│   └── application.yml  # 非敏感基础配置和环境变量引用
+├── frontend/
+│   ├── src/api/         # Axios、认证、知识库、RAG、面试接口
+│   ├── src/stores/      # Pinia 状态管理
+│   ├── src/router/      # 路由和登录守卫
+│   ├── src/views/       # Vue 页面
+│   ├── Dockerfile       # 前端多阶段构建
+│   └── deploy/          # Nginx 配置
+├── compose.yaml         # PostgreSQL + PGVector
+├── pom.xml              # Maven 依赖
+└── README.md
 ```
 
 ## 环境要求
 
 - JDK 21
-- Maven 3.9+，或使用项目自带 `mvnw.cmd`
+- Maven 3.9+，或使用项目自带的 `mvnw.cmd`
 - Node.js 22+
-- PostgreSQL 17，并安装 pgvector；也可以使用项目提供的 Docker Compose
-- 可用的 Chat 模型和 Embedding 模型 API
+- Docker Desktop（用于启动 PostgreSQL + PGVector）
+- 可用的 Chat 模型 API
+- 可用的 Embedding 模型 API，例如 BGE-M3
 
-不要把 API Key、数据库密码或 JWT Secret 提交到 Git。后端敏感配置放在本地环境变量或未提交的配置文件中；前端只能配置公开的 `VITE_API_BASE_URL`。
+## 配置原则
 
-## 启动 PostgreSQL + PGVector
+项目不会在源码中保存真实密钥。请在本地按照配置示例准备环境变量或未提交的本地配置文件。
 
-在项目根目录准备本地环境变量后执行：
+严禁提交以下内容：
+
+- 大模型 API Key
+- Embedding API Key
+- PostgreSQL 密码
+- JWT Secret
+- Access Token / Refresh Token
+- `.env` 和 `application-dev.yml`
+
+前端只配置公开的 API 地址，例如：
+
+```text
+VITE_API_BASE_URL=/api
+```
+
+不要把后端模型密钥、数据库密码或 JWT Secret 写入 `VITE_` 开头的变量，因为它们会被打包进浏览器代码。
+
+## 本地启动
+
+### 1. 启动 PostgreSQL + PGVector
+
+在项目根目录准备本地数据库环境变量后执行：
 
 ```powershell
 docker compose up -d postgres
 docker compose ps
 ```
 
-确认 PostgreSQL 健康后，再在 IDEA 中启动 `AiInterviewCoachApplication`，或执行：
+确认容器健康后继续启动后端。
+
+### 2. 启动 Spring Boot 后端
+
+方式一：在 IDEA 中运行 `AiInterviewCoachApplication`。
+
+方式二：使用 Maven Wrapper：
 
 ```powershell
 ./mvnw.cmd spring-boot:run
 ```
 
-后端默认地址：`http://localhost:8080`
+后端默认地址：
 
-## 启动前端
+```text
+http://localhost:8080
+```
+
+OpenAPI 文档：
+
+```text
+http://localhost:8080/swagger-ui.html
+```
+
+### 3. 启动 Vue 前端
 
 ```powershell
 cd frontend
@@ -92,27 +183,27 @@ npm ci
 npm run dev
 ```
 
-浏览器访问：`http://localhost:5173`
-
-Vite 会把 `/api` 请求代理到后端。若部署环境使用其他地址，复制 `frontend/.env.example` 为本地环境文件，并设置：
+浏览器访问：
 
 ```text
-VITE_API_BASE_URL=/api
+http://localhost:5173
 ```
 
-## 推荐验收顺序
+开发环境下，Vite 会把 `/api` 请求代理到 Spring Boot 后端。
 
-1. 注册一个新用户并登录。
-2. 上传一份 TXT 或 PDF 文档，确认文档和文本块数量出现。
-3. 使用知识库检索接口确认能返回相似文本块。
-4. 在 RAG 页面提问，观察答案是否引用知识库内容，并验证 SSE 增量输出。
-5. 创建模拟面试，完成回答、追问和评价。
-6. 修改密码后确认旧 Refresh Token 失效，需要重新登录。
-7. 停止后端，确认前端出现全局请求失败提示；恢复后端后再次操作。
+## 前端生产构建
 
-OpenAPI 页面：`http://localhost:8080/swagger-ui.html`
+```powershell
+cd frontend
+npm ci
+npm run check:js
+npm run check:async
+npm run build
+```
 
-## 前端 Docker 部署准备
+构建产物位于 `frontend/dist/`。该目录可以由 Nginx 提供静态文件服务，已配置 Vue Router 页面回退、后端 API 反向代理和 SSE 流式响应支持。
+
+## Docker 前端镜像
 
 ```powershell
 cd frontend
@@ -120,26 +211,45 @@ docker build -t ai-interview-coach-frontend .
 docker run --rm -p 8081:80 ai-interview-coach-frontend
 ```
 
-访问 `http://localhost:8081`。`frontend/deploy/nginx.conf` 已配置 Vue Router 回退、`/api/` 反向代理和 SSE 所需的关闭缓冲参数。真正部署时需要把 `proxy_pass` 的后端地址改为实际 Docker 服务名或内网地址。
+访问：
+
+```text
+http://localhost:8081
+```
+
+真正部署到服务器时，需要根据后端容器名称或内网地址调整 `frontend/deploy/nginx.conf` 中的 `proxy_pass`。
+
+## 推荐验收流程
+
+1. 注册一个新用户并登录。
+2. 上传 TXT 或 PDF 文档，确认文档状态和文本块数量正常。
+3. 查询知识库，确认只能看到当前用户自己的文档。
+4. 执行相似度检索，观察低于阈值的文本块是否被过滤。
+5. 在 RAG 页面提问，确认答案与上传资料相关。
+6. 观察 SSE 流式回答是否逐步显示。
+7. 创建模拟面试，完成答题、追问和评价。
+8. 修改密码，确认旧 Refresh Token 失效。
+9. 停止后端，确认前端显示统一请求失败提示。
+10. 恢复后端，确认页面可以继续使用。
 
 ## 项目学习文档
 
-阶段文档已同步到飞书知识库，内容包括：
+项目的阶段性学习文档已同步到飞书知识库，覆盖：
 
-- Spring AI、ChatClient、Prompt 与 Embedding
+- Spring AI、ChatClient、Prompt、Chat Model 和 Embedding Model
 - 文档解析、TextChunk、向量入库和 PGVector 检索
 - RAG 阈值过滤、上下文组装和 SSE 异常处理
 - JWT、Refresh Token、用户隔离和密码安全
-- Vue、JavaScript、Axios、Pinia、路由守卫和前端工程化
+- JavaScript、Vue、Axios、Pinia、路由守卫和前端工程化
 
-## 当前限制与后续方向
+## 已知限制与后续方向
 
-- 当前前端 Token 存储方案为 localStorage，生产系统可进一步迁移到 HttpOnly Cookie。
-- RAG 的流式 `fetch` 仍有独立的 Token 刷新边界，可抽象为统一 Fetch 客户端。
-- Docker 配置已经准备好，但尚未绑定具体云服务器、域名和 HTTPS 证书。
-- 后续可增加自动化端到端测试、监控日志和模型调用成本统计。
+- 当前前端 Token 使用 localStorage 保存，生产系统可以升级为 HttpOnly Cookie。
+- RAG 流式 `fetch` 目前有独立的 Token 刷新边界，后续可以抽象统一的 Fetch 客户端。
+- 当前仅完成 Docker/Nginx 部署准备，尚未绑定具体云服务器、域名和 HTTPS 证书。
+- 后续可以增加 E2E 测试、限流、监控告警、模型调用成本统计和答案质量评估。
 
 ## 简历项目名称
 
-AI Interview Coach —— 基于 Spring AI 与 PGVector 的多用户 RAG 面试教练平台
+**AI Interview Coach —— 基于 Spring AI 与 PGVector 的多用户 RAG 面试教练平台**
 
